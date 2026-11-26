@@ -50,7 +50,8 @@ Table of Contents
 
 This project uses CMake to compile.
 The only requirements are a Fortran compiler supporting the 2018 standard
-(and including a preprocessor) and CMake.
+(and including a preprocessor), CMake, and a Python 3 interpreter (used at build
+time to generate the GLFW constants from `glfw3.h`).
 However, this repository includes GLFW as a submodule ([version 3.4](https://github.com/glfw/glfw/commits/3.4))
 so that it may be compiled together with GLF90W.
 Please refer to the [GLFW documentation](https://www.glfw.org/docs/latest/compile.html) for information about
@@ -363,6 +364,20 @@ be filled with a pointer to the previous callback if present.
 
 To reset a callback, simply don't pass one, as shown in [the previous
 section](#pointer-arguments).
+
+Callbacks can be re-entered: For example, calling
+`glfwSetWindowSize` from inside a window size callback fires that same size
+callback again before the first call has returned. All GLF90W routines and
+callback wrappers are declared `recursive` to support this.
+User-defined callback routines must be declared `recursive` as well:
+```fortran
+recursive subroutine on_window_size(window, width, height)
+    type(GLFWwindow),    intent(in) :: window
+    integer(kind=c_int), intent(in) :: width, height
+
+    if (width < 200) call glfwSetWindowSize(window, 200, height) ! re-enters on_window_size
+end subroutine on_window_size
+```
 
 Some example codes show how callbacks can be used:
  - The [simple_window.F90 example](examples/simple_window.F90) shows how to setup an

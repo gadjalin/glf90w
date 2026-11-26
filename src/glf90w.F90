@@ -22,369 +22,7 @@ module glf90w
     ! --------------------------------------------------------------------------
 
 
-    integer(kind=c_int), bind(C, name="glf90w_version_major"),                public :: GLFW_VERSION_MAJOR
-    integer(kind=c_int), bind(C, name="glf90w_version_minor"),                public :: GLFW_VERSION_MINOR
-    integer(kind=c_int), bind(C, name="glf90w_version_revision"),             public :: GLFW_VERSION_REVISION
-    integer(kind=c_int), bind(C, name="glf90w_true"),                         public :: GLFW_TRUE
-    integer(kind=c_int), bind(C, name="glf90w_false"),                        public :: GLFW_FALSE
-
-    integer(kind=c_int), bind(C, name="glf90w_release"),                      public :: GLFW_RELEASE
-    integer(kind=c_int), bind(C, name="glf90w_press"),                        public :: GLFW_PRESS
-    integer(kind=c_int), bind(C, name="glf90w_repeat"),                       public :: GLFW_REPEAT
-    integer(kind=c_int), bind(C, name="glf90w_hat_centered"),                 public :: GLFW_HAT_CENTERED
-    integer(kind=c_int), bind(C, name="glf90w_hat_up"),                       public :: GLFW_HAT_UP
-    integer(kind=c_int), bind(C, name="glf90w_hat_right"),                    public :: GLFW_HAT_RIGHT
-    integer(kind=c_int), bind(C, name="glf90w_hat_down"),                     public :: GLFW_HAT_DOWN
-    integer(kind=c_int), bind(C, name="glf90w_hat_left"),                     public :: GLFW_HAT_LEFT
-    integer(kind=c_int), bind(C, name="glf90w_hat_right_up"),                 public :: GLFW_HAT_RIGHT_UP
-    integer(kind=c_int), bind(C, name="glf90w_hat_right_down"),               public :: GLFW_HAT_RIGHT_DOWN
-    integer(kind=c_int), bind(C, name="glf90w_hat_left_up"),                  public :: GLFW_HAT_LEFT_UP
-    integer(kind=c_int), bind(C, name="glf90w_hat_left_down"),                public :: GLFW_HAT_LEFT_DOWN
-
-    integer(kind=c_int), bind(C, name="glf90w_key_unknown"),                  public :: GLFW_KEY_UNKNOWN
-
-    integer(kind=c_int), bind(C, name="glf90w_key_space"),                    public :: GLFW_KEY_SPACE
-    integer(kind=c_int), bind(C, name="glf90w_key_apostrophe"),               public :: GLFW_KEY_APOSTROPHE
-    integer(kind=c_int), bind(C, name="glf90w_key_comma"),                    public :: GLFW_KEY_COMMA
-    integer(kind=c_int), bind(C, name="glf90w_key_minus"),                    public :: GLFW_KEY_MINUS
-    integer(kind=c_int), bind(C, name="glf90w_key_period"),                   public :: GLFW_KEY_PERIOD
-    integer(kind=c_int), bind(C, name="glf90w_key_slash"),                    public :: GLFW_KEY_SLASH
-    integer(kind=c_int), bind(C, name="glf90w_key_0"),                        public :: GLFW_KEY_0
-    integer(kind=c_int), bind(C, name="glf90w_key_1"),                        public :: GLFW_KEY_1
-    integer(kind=c_int), bind(C, name="glf90w_key_2"),                        public :: GLFW_KEY_2
-    integer(kind=c_int), bind(C, name="glf90w_key_3"),                        public :: GLFW_KEY_3
-    integer(kind=c_int), bind(C, name="glf90w_key_4"),                        public :: GLFW_KEY_4
-    integer(kind=c_int), bind(C, name="glf90w_key_5"),                        public :: GLFW_KEY_5
-    integer(kind=c_int), bind(C, name="glf90w_key_6"),                        public :: GLFW_KEY_6
-    integer(kind=c_int), bind(C, name="glf90w_key_7"),                        public :: GLFW_KEY_7
-    integer(kind=c_int), bind(C, name="glf90w_key_8"),                        public :: GLFW_KEY_8
-    integer(kind=c_int), bind(C, name="glf90w_key_9"),                        public :: GLFW_KEY_9
-    integer(kind=c_int), bind(C, name="glf90w_key_semicolon"),                public :: GLFW_KEY_SEMICOLON
-    integer(kind=c_int), bind(C, name="glf90w_key_equal"),                    public :: GLFW_KEY_EQUAL
-    integer(kind=c_int), bind(C, name="glf90w_key_a"),                        public :: GLFW_KEY_A
-    integer(kind=c_int), bind(C, name="glf90w_key_b"),                        public :: GLFW_KEY_B
-    integer(kind=c_int), bind(C, name="glf90w_key_c"),                        public :: GLFW_KEY_C
-    integer(kind=c_int), bind(C, name="glf90w_key_d"),                        public :: GLFW_KEY_D
-    integer(kind=c_int), bind(C, name="glf90w_key_e"),                        public :: GLFW_KEY_E
-    integer(kind=c_int), bind(C, name="glf90w_key_f"),                        public :: GLFW_KEY_F
-    integer(kind=c_int), bind(C, name="glf90w_key_g"),                        public :: GLFW_KEY_G
-    integer(kind=c_int), bind(C, name="glf90w_key_h"),                        public :: GLFW_KEY_H
-    integer(kind=c_int), bind(C, name="glf90w_key_i"),                        public :: GLFW_KEY_I
-    integer(kind=c_int), bind(C, name="glf90w_key_j"),                        public :: GLFW_KEY_J
-    integer(kind=c_int), bind(C, name="glf90w_key_k"),                        public :: GLFW_KEY_K
-    integer(kind=c_int), bind(C, name="glf90w_key_l"),                        public :: GLFW_KEY_L
-    integer(kind=c_int), bind(C, name="glf90w_key_m"),                        public :: GLFW_KEY_M
-    integer(kind=c_int), bind(C, name="glf90w_key_n"),                        public :: GLFW_KEY_N
-    integer(kind=c_int), bind(C, name="glf90w_key_o"),                        public :: GLFW_KEY_O
-    integer(kind=c_int), bind(C, name="glf90w_key_p"),                        public :: GLFW_KEY_P
-    integer(kind=c_int), bind(C, name="glf90w_key_q"),                        public :: GLFW_KEY_Q
-    integer(kind=c_int), bind(C, name="glf90w_key_r"),                        public :: GLFW_KEY_R
-    integer(kind=c_int), bind(C, name="glf90w_key_s"),                        public :: GLFW_KEY_S
-    integer(kind=c_int), bind(C, name="glf90w_key_t"),                        public :: GLFW_KEY_T
-    integer(kind=c_int), bind(C, name="glf90w_key_u"),                        public :: GLFW_KEY_U
-    integer(kind=c_int), bind(C, name="glf90w_key_v"),                        public :: GLFW_KEY_V
-    integer(kind=c_int), bind(C, name="glf90w_key_w"),                        public :: GLFW_KEY_W
-    integer(kind=c_int), bind(C, name="glf90w_key_x"),                        public :: GLFW_KEY_X
-    integer(kind=c_int), bind(C, name="glf90w_key_y"),                        public :: GLFW_KEY_Y
-    integer(kind=c_int), bind(C, name="glf90w_key_z"),                        public :: GLFW_KEY_Z
-    integer(kind=c_int), bind(C, name="glf90w_key_left_bracket"),             public :: GLFW_KEY_LEFT_BRACKET
-    integer(kind=c_int), bind(C, name="glf90w_key_backslash"),                public :: GLFW_KEY_BACKSLASH
-    integer(kind=c_int), bind(C, name="glf90w_key_right_bracket"),            public :: GLFW_KEY_RIGHT_BRACKET
-    integer(kind=c_int), bind(C, name="glf90w_key_grave_accent"),             public :: GLFW_KEY_GRAVE_ACCENT
-    integer(kind=c_int), bind(C, name="glf90w_key_world_1"),                  public :: GLFW_KEY_WORLD_1
-    integer(kind=c_int), bind(C, name="glf90w_key_world_2"),                  public :: GLFW_KEY_WORLD_2
-
-    integer(kind=c_int), bind(C, name="glf90w_key_escape"),                   public :: GLFW_KEY_ESCAPE
-    integer(kind=c_int), bind(C, name="glf90w_key_enter"),                    public :: GLFW_KEY_ENTER
-    integer(kind=c_int), bind(C, name="glf90w_key_tab"),                      public :: GLFW_KEY_TAB
-    integer(kind=c_int), bind(C, name="glf90w_key_backspace"),                public :: GLFW_KEY_BACKSPACE
-    integer(kind=c_int), bind(C, name="glf90w_key_insert"),                   public :: GLFW_KEY_INSERT
-    integer(kind=c_int), bind(C, name="glf90w_key_delete"),                   public :: GLFW_KEY_DELETE
-    integer(kind=c_int), bind(C, name="glf90w_key_right"),                    public :: GLFW_KEY_RIGHT
-    integer(kind=c_int), bind(C, name="glf90w_key_left"),                     public :: GLFW_KEY_LEFT
-    integer(kind=c_int), bind(C, name="glf90w_key_down"),                     public :: GLFW_KEY_DOWN
-    integer(kind=c_int), bind(C, name="glf90w_key_up"),                       public :: GLFW_KEY_UP
-    integer(kind=c_int), bind(C, name="glf90w_key_page_up"),                  public :: GLFW_KEY_PAGE_UP
-    integer(kind=c_int), bind(C, name="glf90w_key_page_down"),                public :: GLFW_KEY_PAGE_DOWN
-    integer(kind=c_int), bind(C, name="glf90w_key_home"),                     public :: GLFW_KEY_HOME
-    integer(kind=c_int), bind(C, name="glf90w_key_end"),                      public :: GLFW_KEY_END
-    integer(kind=c_int), bind(C, name="glf90w_key_caps_lock"),                public :: GLFW_KEY_CAPS_LOCK
-    integer(kind=c_int), bind(C, name="glf90w_key_scroll_lock"),              public :: GLFW_KEY_SCROLL_LOCK
-    integer(kind=c_int), bind(C, name="glf90w_key_num_lock"),                 public :: GLFW_KEY_NUM_LOCK
-    integer(kind=c_int), bind(C, name="glf90w_key_print_screen"),             public :: GLFW_KEY_PRINT_SCREEN
-    integer(kind=c_int), bind(C, name="glf90w_key_pause"),                    public :: GLFW_KEY_PAUSE
-    integer(kind=c_int), bind(C, name="glf90w_key_f1"),                       public :: GLFW_KEY_F1
-    integer(kind=c_int), bind(C, name="glf90w_key_f2"),                       public :: GLFW_KEY_F2
-    integer(kind=c_int), bind(C, name="glf90w_key_f3"),                       public :: GLFW_KEY_F3
-    integer(kind=c_int), bind(C, name="glf90w_key_f4"),                       public :: GLFW_KEY_F4
-    integer(kind=c_int), bind(C, name="glf90w_key_f5"),                       public :: GLFW_KEY_F5
-    integer(kind=c_int), bind(C, name="glf90w_key_f6"),                       public :: GLFW_KEY_F6
-    integer(kind=c_int), bind(C, name="glf90w_key_f7"),                       public :: GLFW_KEY_F7
-    integer(kind=c_int), bind(C, name="glf90w_key_f8"),                       public :: GLFW_KEY_F8
-    integer(kind=c_int), bind(C, name="glf90w_key_f9"),                       public :: GLFW_KEY_F9
-    integer(kind=c_int), bind(C, name="glf90w_key_f10"),                      public :: GLFW_KEY_F10
-    integer(kind=c_int), bind(C, name="glf90w_key_f11"),                      public :: GLFW_KEY_F11
-    integer(kind=c_int), bind(C, name="glf90w_key_f12"),                      public :: GLFW_KEY_F12
-    integer(kind=c_int), bind(C, name="glf90w_key_f13"),                      public :: GLFW_KEY_F13
-    integer(kind=c_int), bind(C, name="glf90w_key_f14"),                      public :: GLFW_KEY_F14
-    integer(kind=c_int), bind(C, name="glf90w_key_f15"),                      public :: GLFW_KEY_F15
-    integer(kind=c_int), bind(C, name="glf90w_key_f16"),                      public :: GLFW_KEY_F16
-    integer(kind=c_int), bind(C, name="glf90w_key_f17"),                      public :: GLFW_KEY_F17
-    integer(kind=c_int), bind(C, name="glf90w_key_f18"),                      public :: GLFW_KEY_F18
-    integer(kind=c_int), bind(C, name="glf90w_key_f19"),                      public :: GLFW_KEY_F19
-    integer(kind=c_int), bind(C, name="glf90w_key_f20"),                      public :: GLFW_KEY_F20
-    integer(kind=c_int), bind(C, name="glf90w_key_f21"),                      public :: GLFW_KEY_F21
-    integer(kind=c_int), bind(C, name="glf90w_key_f22"),                      public :: GLFW_KEY_F22
-    integer(kind=c_int), bind(C, name="glf90w_key_f23"),                      public :: GLFW_KEY_F23
-    integer(kind=c_int), bind(C, name="glf90w_key_f24"),                      public :: GLFW_KEY_F24
-    integer(kind=c_int), bind(C, name="glf90w_key_f25"),                      public :: GLFW_KEY_F25
-    integer(kind=c_int), bind(C, name="glf90w_key_kp_0"),                     public :: GLFW_KEY_KP_0
-    integer(kind=c_int), bind(C, name="glf90w_key_kp_1"),                     public :: GLFW_KEY_KP_1
-    integer(kind=c_int), bind(C, name="glf90w_key_kp_2"),                     public :: GLFW_KEY_KP_2
-    integer(kind=c_int), bind(C, name="glf90w_key_kp_3"),                     public :: GLFW_KEY_KP_3
-    integer(kind=c_int), bind(C, name="glf90w_key_kp_4"),                     public :: GLFW_KEY_KP_4
-    integer(kind=c_int), bind(C, name="glf90w_key_kp_5"),                     public :: GLFW_KEY_KP_5
-    integer(kind=c_int), bind(C, name="glf90w_key_kp_6"),                     public :: GLFW_KEY_KP_6
-    integer(kind=c_int), bind(C, name="glf90w_key_kp_7"),                     public :: GLFW_KEY_KP_7
-    integer(kind=c_int), bind(C, name="glf90w_key_kp_8"),                     public :: GLFW_KEY_KP_8
-    integer(kind=c_int), bind(C, name="glf90w_key_kp_9"),                     public :: GLFW_KEY_KP_9
-    integer(kind=c_int), bind(C, name="glf90w_key_kp_decimal"),               public :: GLFW_KEY_KP_DECIMAL
-    integer(kind=c_int), bind(C, name="glf90w_key_kp_divide"),                public :: GLFW_KEY_KP_DIVIDE
-    integer(kind=c_int), bind(C, name="glf90w_key_kp_multiply"),              public :: GLFW_KEY_KP_MULTIPLY
-    integer(kind=c_int), bind(C, name="glf90w_key_kp_subtract"),              public :: GLFW_KEY_KP_SUBTRACT
-    integer(kind=c_int), bind(C, name="glf90w_key_kp_add"),                   public :: GLFW_KEY_KP_ADD
-    integer(kind=c_int), bind(C, name="glf90w_key_kp_enter"),                 public :: GLFW_KEY_KP_ENTER
-    integer(kind=c_int), bind(C, name="glf90w_key_kp_equal"),                 public :: GLFW_KEY_KP_EQUAL
-    integer(kind=c_int), bind(C, name="glf90w_key_left_shift"),               public :: GLFW_KEY_LEFT_SHIFT
-    integer(kind=c_int), bind(C, name="glf90w_key_left_control"),             public :: GLFW_KEY_LEFT_CONTROL
-    integer(kind=c_int), bind(C, name="glf90w_key_left_alt"),                 public :: GLFW_KEY_LEFT_ALT
-    integer(kind=c_int), bind(C, name="glf90w_key_left_super"),               public :: GLFW_KEY_LEFT_SUPER
-    integer(kind=c_int), bind(C, name="glf90w_key_right_shift"),              public :: GLFW_KEY_RIGHT_SHIFT
-    integer(kind=c_int), bind(C, name="glf90w_key_right_control"),            public :: GLFW_KEY_RIGHT_CONTROL
-    integer(kind=c_int), bind(C, name="glf90w_key_right_alt"),                public :: GLFW_KEY_RIGHT_ALT
-    integer(kind=c_int), bind(C, name="glf90w_key_right_super"),              public :: GLFW_KEY_RIGHT_SUPER
-    integer(kind=c_int), bind(C, name="glf90w_key_menu"),                     public :: GLFW_KEY_MENU
-
-    integer(kind=c_int), bind(C, name="glf90w_key_last"),                     public :: GLFW_KEY_LAST
-
-    integer(kind=c_int), bind(C, name="glf90w_mod_shift"),                    public :: GLFW_MOD_SHIFT
-    integer(kind=c_int), bind(C, name="glf90w_mod_control"),                  public :: GLFW_MOD_CONTROL
-    integer(kind=c_int), bind(C, name="glf90w_mod_alt"),                      public :: GLFW_MOD_ALT
-    integer(kind=c_int), bind(C, name="glf90w_mod_super"),                    public :: GLFW_MOD_SUPER
-    integer(kind=c_int), bind(C, name="glf90w_mod_caps_lock"),                public :: GLFW_MOD_CAPS_LOCK
-    integer(kind=c_int), bind(C, name="glf90w_mod_num_lock"),                 public :: GLFW_MOD_NUM_LOCK
-
-    integer(kind=c_int), bind(C, name="glf90w_mouse_button_1"),               public :: GLFW_MOUSE_BUTTON_1
-    integer(kind=c_int), bind(C, name="glf90w_mouse_button_2"),               public :: GLFW_MOUSE_BUTTON_2
-    integer(kind=c_int), bind(C, name="glf90w_mouse_button_3"),               public :: GLFW_MOUSE_BUTTON_3
-    integer(kind=c_int), bind(C, name="glf90w_mouse_button_4"),               public :: GLFW_MOUSE_BUTTON_4
-    integer(kind=c_int), bind(C, name="glf90w_mouse_button_5"),               public :: GLFW_MOUSE_BUTTON_5
-    integer(kind=c_int), bind(C, name="glf90w_mouse_button_6"),               public :: GLFW_MOUSE_BUTTON_6
-    integer(kind=c_int), bind(C, name="glf90w_mouse_button_7"),               public :: GLFW_MOUSE_BUTTON_7
-    integer(kind=c_int), bind(C, name="glf90w_mouse_button_8"),               public :: GLFW_MOUSE_BUTTON_8
-    integer(kind=c_int), bind(C, name="glf90w_mouse_button_last"),            public :: GLFW_MOUSE_BUTTON_LAST
-    integer(kind=c_int), bind(C, name="glf90w_mouse_button_left"),            public :: GLFW_MOUSE_BUTTON_LEFT
-    integer(kind=c_int), bind(C, name="glf90w_mouse_button_right"),           public :: GLFW_MOUSE_BUTTON_RIGHT
-    integer(kind=c_int), bind(C, name="glf90w_mouse_button_middle"),          public :: GLFW_MOUSE_BUTTON_MIDDLE
-    integer(kind=c_int), bind(C, name="glf90w_joystick_1"),                   public :: GLFW_JOYSTICK_1
-    integer(kind=c_int), bind(C, name="glf90w_joystick_2"),                   public :: GLFW_JOYSTICK_2
-    integer(kind=c_int), bind(C, name="glf90w_joystick_3"),                   public :: GLFW_JOYSTICK_3
-    integer(kind=c_int), bind(C, name="glf90w_joystick_4"),                   public :: GLFW_JOYSTICK_4
-    integer(kind=c_int), bind(C, name="glf90w_joystick_5"),                   public :: GLFW_JOYSTICK_5
-    integer(kind=c_int), bind(C, name="glf90w_joystick_6"),                   public :: GLFW_JOYSTICK_6
-    integer(kind=c_int), bind(C, name="glf90w_joystick_7"),                   public :: GLFW_JOYSTICK_7
-    integer(kind=c_int), bind(C, name="glf90w_joystick_8"),                   public :: GLFW_JOYSTICK_8
-    integer(kind=c_int), bind(C, name="glf90w_joystick_9"),                   public :: GLFW_JOYSTICK_9
-    integer(kind=c_int), bind(C, name="glf90w_joystick_10"),                  public :: GLFW_JOYSTICK_10
-    integer(kind=c_int), bind(C, name="glf90w_joystick_11"),                  public :: GLFW_JOYSTICK_11
-    integer(kind=c_int), bind(C, name="glf90w_joystick_12"),                  public :: GLFW_JOYSTICK_12
-    integer(kind=c_int), bind(C, name="glf90w_joystick_13"),                  public :: GLFW_JOYSTICK_13
-    integer(kind=c_int), bind(C, name="glf90w_joystick_14"),                  public :: GLFW_JOYSTICK_14
-    integer(kind=c_int), bind(C, name="glf90w_joystick_15"),                  public :: GLFW_JOYSTICK_15
-    integer(kind=c_int), bind(C, name="glf90w_joystick_16"),                  public :: GLFW_JOYSTICK_16
-    integer(kind=c_int), bind(C, name="glf90w_joystick_last"),                public :: GLFW_JOYSTICK_LAST
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_a"),             public :: GLFW_GAMEPAD_BUTTON_A
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_b"),             public :: GLFW_GAMEPAD_BUTTON_B
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_x"),             public :: GLFW_GAMEPAD_BUTTON_X
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_y"),             public :: GLFW_GAMEPAD_BUTTON_Y
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_left_bumper"),   public :: GLFW_GAMEPAD_BUTTON_LEFT_BUMPER
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_right_bumper"),  public :: GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_back"),          public :: GLFW_GAMEPAD_BUTTON_BACK
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_start"),         public :: GLFW_GAMEPAD_BUTTON_START
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_guide"),         public :: GLFW_GAMEPAD_BUTTON_GUIDE
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_left_thumb"),    public :: GLFW_GAMEPAD_BUTTON_LEFT_THUMB
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_right_thumb"),   public :: GLFW_GAMEPAD_BUTTON_RIGHT_THUMB
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_dpad_up"),       public :: GLFW_GAMEPAD_BUTTON_DPAD_UP
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_dpad_right"),    public :: GLFW_GAMEPAD_BUTTON_DPAD_RIGHT
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_dpad_down"),     public :: GLFW_GAMEPAD_BUTTON_DPAD_DOWN
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_dpad_left"),     public :: GLFW_GAMEPAD_BUTTON_DPAD_LEFT
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_last"),          public :: GLFW_GAMEPAD_BUTTON_LAST
-
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_cross"),         public :: GLFW_GAMEPAD_BUTTON_CROSS
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_circle"),        public :: GLFW_GAMEPAD_BUTTON_CIRCLE
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_square"),        public :: GLFW_GAMEPAD_BUTTON_SQUARE
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_button_triangle"),      public :: GLFW_GAMEPAD_BUTTON_TRIANGLE
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_axis_left_x"),          public :: GLFW_GAMEPAD_AXIS_LEFT_X
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_axis_left_y"),          public :: GLFW_GAMEPAD_AXIS_LEFT_Y
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_axis_right_x"),         public :: GLFW_GAMEPAD_AXIS_RIGHT_X
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_axis_right_y"),         public :: GLFW_GAMEPAD_AXIS_RIGHT_Y
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_axis_left_trigger"),    public :: GLFW_GAMEPAD_AXIS_LEFT_TRIGGER
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_axis_right_trigger"),   public :: GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER
-    integer(kind=c_int), bind(C, name="glf90w_gamepad_axis_last"),            public :: GLFW_GAMEPAD_AXIS_LAST
-    integer(kind=c_int), bind(C, name="glf90w_no_error"),                     public :: GLFW_NO_ERROR
-    integer(kind=c_int), bind(C, name="glf90w_not_initialized"),              public :: GLFW_NOT_INITIALIZED
-    integer(kind=c_int), bind(C, name="glf90w_no_current_context"),           public :: GLFW_NO_CURRENT_CONTEXT
-    integer(kind=c_int), bind(C, name="glf90w_invalid_enum"),                 public :: GLFW_INVALID_ENUM
-    integer(kind=c_int), bind(C, name="glf90w_invalid_value"),                public :: GLFW_INVALID_VALUE
-    integer(kind=c_int), bind(C, name="glf90w_out_of_memory"),                public :: GLFW_OUT_OF_MEMORY
-    integer(kind=c_int), bind(C, name="glf90w_api_unavailable"),              public :: GLFW_API_UNAVAILABLE
-    integer(kind=c_int), bind(C, name="glf90w_version_unavailable"),          public :: GLFW_VERSION_UNAVAILABLE
-    integer(kind=c_int), bind(C, name="glf90w_platform_error"),               public :: GLFW_PLATFORM_ERROR
-    integer(kind=c_int), bind(C, name="glf90w_format_unavailable"),           public :: GLFW_FORMAT_UNAVAILABLE
-    integer(kind=c_int), bind(C, name="glf90w_no_window_context"),            public :: GLFW_NO_WINDOW_CONTEXT
-    integer(kind=c_int), bind(C, name="glf90w_cursor_unavailable"),           public :: GLFW_CURSOR_UNAVAILABLE
-    integer(kind=c_int), bind(C, name="glf90w_feature_unavailable"),          public :: GLFW_FEATURE_UNAVAILABLE
-    integer(kind=c_int), bind(C, name="glf90w_feature_unimplemented"),        public :: GLFW_FEATURE_UNIMPLEMENTED
-    integer(kind=c_int), bind(C, name="glf90w_platform_unavailable"),         public :: GLFW_PLATFORM_UNAVAILABLE
-    integer(kind=c_int), bind(C, name="glf90w_focused"),                      public :: GLFW_FOCUSED
-    integer(kind=c_int), bind(C, name="glf90w_iconified"),                    public :: GLFW_ICONIFIED
-    integer(kind=c_int), bind(C, name="glf90w_resizable"),                    public :: GLFW_RESIZABLE
-    integer(kind=c_int), bind(C, name="glf90w_visible"),                      public :: GLFW_VISIBLE
-    integer(kind=c_int), bind(C, name="glf90w_decorated"),                    public :: GLFW_DECORATED
-    integer(kind=c_int), bind(C, name="glf90w_auto_iconify"),                 public :: GLFW_AUTO_ICONIFY
-    integer(kind=c_int), bind(C, name="glf90w_floating"),                     public :: GLFW_FLOATING
-    integer(kind=c_int), bind(C, name="glf90w_maximized"),                    public :: GLFW_MAXIMIZED
-    integer(kind=c_int), bind(C, name="glf90w_center_cursor"),                public :: GLFW_CENTER_CURSOR
-    integer(kind=c_int), bind(C, name="glf90w_transparent_framebuffer"),      public :: GLFW_TRANSPARENT_FRAMEBUFFER
-    integer(kind=c_int), bind(C, name="glf90w_hovered"),                      public :: GLFW_HOVERED
-    integer(kind=c_int), bind(C, name="glf90w_focus_on_show"),                public :: GLFW_FOCUS_ON_SHOW
-
-    integer(kind=c_int), bind(C, name="glf90w_mouse_passthrough"),            public :: GLFW_MOUSE_PASSTHROUGH
-
-    integer(kind=c_int), bind(C, name="glf90w_position_x"),                   public :: GLFW_POSITION_X
-    integer(kind=c_int), bind(C, name="glf90w_position_y"),                   public :: GLFW_POSITION_Y
-
-    integer(kind=c_int), bind(C, name="glf90w_red_bits"),                     public :: GLFW_RED_BITS
-    integer(kind=c_int), bind(C, name="glf90w_green_bits"),                   public :: GLFW_GREEN_BITS
-    integer(kind=c_int), bind(C, name="glf90w_blue_bits"),                    public :: GLFW_BLUE_BITS
-    integer(kind=c_int), bind(C, name="glf90w_alpha_bits"),                   public :: GLFW_ALPHA_BITS
-    integer(kind=c_int), bind(C, name="glf90w_depth_bits"),                   public :: GLFW_DEPTH_BITS
-    integer(kind=c_int), bind(C, name="glf90w_stencil_bits"),                 public :: GLFW_STENCIL_BITS
-    integer(kind=c_int), bind(C, name="glf90w_accum_red_bits"),               public :: GLFW_ACCUM_RED_BITS
-    integer(kind=c_int), bind(C, name="glf90w_accum_green_bits"),             public :: GLFW_ACCUM_GREEN_BITS
-    integer(kind=c_int), bind(C, name="glf90w_accum_blue_bits"),              public :: GLFW_ACCUM_BLUE_BITS
-    integer(kind=c_int), bind(C, name="glf90w_accum_alpha_bits"),             public :: GLFW_ACCUM_ALPHA_BITS
-    integer(kind=c_int), bind(C, name="glf90w_aux_buffers"),                  public :: GLFW_AUX_BUFFERS
-    integer(kind=c_int), bind(C, name="glf90w_stereo"),                       public :: GLFW_STEREO
-    integer(kind=c_int), bind(C, name="glf90w_samples"),                      public :: GLFW_SAMPLES
-    integer(kind=c_int), bind(C, name="glf90w_srgb_capable"),                 public :: GLFW_SRGB_CAPABLE
-    integer(kind=c_int), bind(C, name="glf90w_refresh_rate"),                 public :: GLFW_REFRESH_RATE
-    integer(kind=c_int), bind(C, name="glf90w_doublebuffer"),                 public :: GLFW_DOUBLEBUFFER
-
-    integer(kind=c_int), bind(C, name="glf90w_client_api"),                   public :: GLFW_CLIENT_API
-    integer(kind=c_int), bind(C, name="glf90w_context_version_major"),        public :: GLFW_CONTEXT_VERSION_MAJOR
-    integer(kind=c_int), bind(C, name="glf90w_context_version_minor"),        public :: GLFW_CONTEXT_VERSION_MINOR
-    integer(kind=c_int), bind(C, name="glf90w_context_revision"),             public :: GLFW_CONTEXT_REVISION
-    integer(kind=c_int), bind(C, name="glf90w_context_robustness"),           public :: GLFW_CONTEXT_ROBUSTNESS
-    integer(kind=c_int), bind(C, name="glf90w_opengl_forward_compat"),        public :: GLFW_OPENGL_FORWARD_COMPAT
-    integer(kind=c_int), bind(C, name="glf90w_context_debug"),                public :: GLFW_CONTEXT_DEBUG
-    integer(kind=c_int), bind(C, name="glf90w_opengl_debug_context"),         public :: GLFW_OPENGL_DEBUG_CONTEXT
-    integer(kind=c_int), bind(C, name="glf90w_opengl_profile"),               public :: GLFW_OPENGL_PROFILE
-    integer(kind=c_int), bind(C, name="glf90w_context_release_behavior"),     public :: GLFW_CONTEXT_RELEASE_BEHAVIOR
-    integer(kind=c_int), bind(C, name="glf90w_context_no_error"),             public :: GLFW_CONTEXT_NO_ERROR
-    integer(kind=c_int), bind(C, name="glf90w_context_creation_api"),         public :: GLFW_CONTEXT_CREATION_API
-    integer(kind=c_int), bind(C, name="glf90w_scale_to_monitor"),             public :: GLFW_SCALE_TO_MONITOR
-    integer(kind=c_int), bind(C, name="glf90w_scale_framebuffer"),            public :: GLFW_SCALE_FRAMEBUFFER
-    integer(kind=c_int), bind(C, name="glf90w_cocoa_retina_framebuffer"),     public :: GLFW_COCOA_RETINA_FRAMEBUFFER
-    integer(kind=c_int), bind(C, name="glf90w_cocoa_frame_name"),             public :: GLFW_COCOA_FRAME_NAME
-    integer(kind=c_int), bind(C, name="glf90w_cocoa_graphics_switching"),     public :: GLFW_COCOA_GRAPHICS_SWITCHING
-    integer(kind=c_int), bind(C, name="glf90w_x11_class_name"),               public :: GLFW_X11_CLASS_NAME
-    integer(kind=c_int), bind(C, name="glf90w_x11_instance_name"),            public :: GLFW_X11_INSTANCE_NAME
-    integer(kind=c_int), bind(C, name="glf90w_win32_keyboard_menu"),          public :: GLFW_WIN32_KEYBOARD_MENU
-    integer(kind=c_int), bind(C, name="glf90w_win32_showdefault"),            public :: GLFW_WIN32_SHOWDEFAULT
-    integer(kind=c_int), bind(C, name="glf90w_wayland_app_id"),               public :: GLFW_WAYLAND_APP_ID
-    integer(kind=c_int), bind(C, name="glf90w_no_api"),                       public :: GLFW_NO_API
-    integer(kind=c_int), bind(C, name="glf90w_opengl_api"),                   public :: GLFW_OPENGL_API
-    integer(kind=c_int), bind(C, name="glf90w_opengl_es_api"),                public :: GLFW_OPENGL_ES_API
-
-    integer(kind=c_int), bind(C, name="glf90w_no_robustness"),                public :: GLFW_NO_ROBUSTNESS
-    integer(kind=c_int), bind(C, name="glf90w_no_reset_notification"),        public :: GLFW_NO_RESET_NOTIFICATION
-    integer(kind=c_int), bind(C, name="glf90w_lose_context_on_reset"),        public :: GLFW_LOSE_CONTEXT_ON_RESET
-
-    integer(kind=c_int), bind(C, name="glf90w_opengl_any_profile"),           public :: GLFW_OPENGL_ANY_PROFILE
-    integer(kind=c_int), bind(C, name="glf90w_opengl_core_profile"),          public :: GLFW_OPENGL_CORE_PROFILE
-    integer(kind=c_int), bind(C, name="glf90w_opengl_compat_profile"),        public :: GLFW_OPENGL_COMPAT_PROFILE
-
-    integer(kind=c_int), bind(C, name="glf90w_cursor"),                       public :: GLFW_CURSOR
-    integer(kind=c_int), bind(C, name="glf90w_sticky_keys"),                  public :: GLFW_STICKY_KEYS
-    integer(kind=c_int), bind(C, name="glf90w_sticky_mouse_buttons"),         public :: GLFW_STICKY_MOUSE_BUTTONS
-    integer(kind=c_int), bind(C, name="glf90w_lock_key_mods"),                public :: GLFW_LOCK_KEY_MODS
-    integer(kind=c_int), bind(C, name="glf90w_raw_mouse_motion"),             public :: GLFW_RAW_MOUSE_MOTION
-
-    integer(kind=c_int), bind(C, name="glf90w_cursor_normal"),                public :: GLFW_CURSOR_NORMAL
-    integer(kind=c_int), bind(C, name="glf90w_cursor_hidden"),                public :: GLFW_CURSOR_HIDDEN
-    integer(kind=c_int), bind(C, name="glf90w_cursor_disabled"),              public :: GLFW_CURSOR_DISABLED
-    integer(kind=c_int), bind(C, name="glf90w_cursor_captured"),              public :: GLFW_CURSOR_CAPTURED
-
-    integer(kind=c_int), bind(C, name="glf90w_any_release_behavior"),         public :: GLFW_ANY_RELEASE_BEHAVIOR
-    integer(kind=c_int), bind(C, name="glf90w_release_behavior_flush"),       public :: GLFW_RELEASE_BEHAVIOR_FLUSH
-    integer(kind=c_int), bind(C, name="glf90w_release_behavior_none"),        public :: GLFW_RELEASE_BEHAVIOR_NONE
-
-    integer(kind=c_int), bind(C, name="glf90w_native_context_api"),           public :: GLFW_NATIVE_CONTEXT_API
-    integer(kind=c_int), bind(C, name="glf90w_egl_context_api"),              public :: GLFW_EGL_CONTEXT_API
-    integer(kind=c_int), bind(C, name="glf90w_osmesa_context_api"),           public :: GLFW_OSMESA_CONTEXT_API
-
-    integer(kind=c_int), bind(C, name="glf90w_angle_platform_type_none"),     public :: GLFW_ANGLE_PLATFORM_TYPE_NONE
-    integer(kind=c_int), bind(C, name="glf90w_angle_platform_type_opengl"),   public :: GLFW_ANGLE_PLATFORM_TYPE_OPENGL
-    integer(kind=c_int), bind(C, name="glf90w_angle_platform_type_opengles"), public :: GLFW_ANGLE_PLATFORM_TYPE_OPENGLES
-    integer(kind=c_int), bind(C, name="glf90w_angle_platform_type_d3d9"),     public :: GLFW_ANGLE_PLATFORM_TYPE_D3D9
-    integer(kind=c_int), bind(C, name="glf90w_angle_platform_type_d3d11"),    public :: GLFW_ANGLE_PLATFORM_TYPE_D3D11
-    integer(kind=c_int), bind(C, name="glf90w_angle_platform_type_vulkan"),   public :: GLFW_ANGLE_PLATFORM_TYPE_VULKAN
-    integer(kind=c_int), bind(C, name="glf90w_angle_platform_type_metal"),    public :: GLFW_ANGLE_PLATFORM_TYPE_METAL
-
-    integer(kind=c_int), bind(C, name="glf90w_wayland_prefer_libdecor"),      public :: GLFW_WAYLAND_PREFER_LIBDECOR
-    integer(kind=c_int), bind(C, name="glf90w_wayland_disable_libdecor"),     public :: GLFW_WAYLAND_DISABLE_LIBDECOR
-
-    integer(kind=c_int), bind(C, name="glf90w_any_position"),                 public :: GLFW_ANY_POSITION
-
-    integer(kind=c_int), bind(C, name="glf90w_arrow_cursor"),                 public :: GLFW_ARROW_CURSOR
-    integer(kind=c_int), bind(C, name="glf90w_ibeam_cursor"),                 public :: GLFW_IBEAM_CURSOR
-    integer(kind=c_int), bind(C, name="glf90w_crosshair_cursor"),             public :: GLFW_CROSSHAIR_CURSOR
-    integer(kind=c_int), bind(C, name="glf90w_pointing_hand_cursor"),         public :: GLFW_POINTING_HAND_CURSOR
-    integer(kind=c_int), bind(C, name="glf90w_resize_ew_cursor"),             public :: GLFW_RESIZE_EW_CURSOR
-    integer(kind=c_int), bind(C, name="glf90w_resize_ns_cursor"),             public :: GLFW_RESIZE_NS_CURSOR
-    integer(kind=c_int), bind(C, name="glf90w_resize_nwse_cursor"),           public :: GLFW_RESIZE_NWSE_CURSOR
-    integer(kind=c_int), bind(C, name="glf90w_resize_nesw_cursor"),           public :: GLFW_RESIZE_NESW_CURSOR
-    integer(kind=c_int), bind(C, name="glf90w_resize_all_cursor"),            public :: GLFW_RESIZE_ALL_CURSOR
-    integer(kind=c_int), bind(C, name="glf90w_not_allowed_cursor"),           public :: GLFW_NOT_ALLOWED_CURSOR
-    integer(kind=c_int), bind(C, name="glf90w_hresize_cursor"),               public :: GLFW_HRESIZE_CURSOR
-    integer(kind=c_int), bind(C, name="glf90w_vresize_cursor"),               public :: GLFW_VRESIZE_CURSOR
-    integer(kind=c_int), bind(C, name="glf90w_hand_cursor"),                  public :: GLFW_HAND_CURSOR
-    integer(kind=c_int), bind(C, name="glf90w_connected"),                    public :: GLFW_CONNECTED
-    integer(kind=c_int), bind(C, name="glf90w_disconnected"),                 public :: GLFW_DISCONNECTED
-
-    integer(kind=c_int), bind(C, name="glf90w_joystick_hat_buttons"),         public :: GLFW_JOYSTICK_HAT_BUTTONS
-    integer(kind=c_int), bind(C, name="glf90w_angle_platform_type"),          public :: GLFW_ANGLE_PLATFORM_TYPE
-    integer(kind=c_int), bind(C, name="glf90w_platform"),                     public :: GLFW_PLATFORM
-    integer(kind=c_int), bind(C, name="glf90w_cocoa_chdir_resources"),        public :: GLFW_COCOA_CHDIR_RESOURCES
-    integer(kind=c_int), bind(C, name="glf90w_cocoa_menubar"),                public :: GLFW_COCOA_MENUBAR
-    integer(kind=c_int), bind(C, name="glf90w_x11_xcb_vulkan_surface"),       public :: GLFW_X11_XCB_VULKAN_SURFACE
-    integer(kind=c_int), bind(C, name="glf90w_wayland_libdecor"),             public :: GLFW_WAYLAND_LIBDECOR
-    integer(kind=c_int), bind(C, name="glf90w_any_platform"),                 public :: GLFW_ANY_PLATFORM
-    integer(kind=c_int), bind(C, name="glf90w_platform_win32"),               public :: GLFW_PLATFORM_WIN32
-    integer(kind=c_int), bind(C, name="glf90w_platform_cocoa"),               public :: GLFW_PLATFORM_COCOA
-    integer(kind=c_int), bind(C, name="glf90w_platform_wayland"),             public :: GLFW_PLATFORM_WAYLAND
-    integer(kind=c_int), bind(C, name="glf90w_platform_x11"),                 public :: GLFW_PLATFORM_X11
-    integer(kind=c_int), bind(C, name="glf90w_platform_null"),                public :: GLFW_PLATFORM_NULL
-    integer(kind=c_int), bind(C, name="glf90w_dont_care"),                    public :: GLFW_DONT_CARE
-
-
-    ! Dummy function to force the linker into pulling the symbols in
-    ! glf90w.c when linking into a static library
-    interface
-        subroutine force_static_fortran_linkage() bind(C, name='force_static_fortran_linkage')
-        end subroutine
-    end interface
+#include "glf90w_constants.inc"
 
 
     ! --------------------------------------------------------------------------
@@ -550,25 +188,25 @@ module glf90w
         function GLFWallocatefun(blckSize, user) result(blck) bind(C)
             import
             implicit none
-            integer(kind=c_size_t), intent(in) :: blckSize
-            type(c_ptr),            intent(in) :: user
-            type(c_ptr)                        :: blck
+            integer(kind=c_size_t), value, intent(in) :: blckSize
+            type(c_ptr),            value, intent(in) :: user
+            type(c_ptr)                               :: blck
         end function GLFWallocatefun
 
         function GLFWreallocatefun(blck, blckSize, user) result(reblck) bind(C)
             import
             implicit none
-            type(c_ptr),            intent(in) :: blck
-            integer(kind=c_size_t), intent(in) :: blckSize
-            type(c_ptr),            intent(in) :: user
-            type(c_ptr)                        :: reblck
+            type(c_ptr),            value, intent(in) :: blck
+            integer(kind=c_size_t), value, intent(in) :: blckSize
+            type(c_ptr),            value, intent(in) :: user
+            type(c_ptr)                               :: reblck
         end function GLFWreallocatefun
 
         subroutine GLFWdeallocatefun(blck, user) bind(C)
             import
             implicit none
-            type(c_ptr), intent(in) :: blck
-            type(c_ptr), intent(in) :: user
+            type(c_ptr), value, intent(in) :: blck
+            type(c_ptr), value, intent(in) :: user
         end subroutine GLFWdeallocatefun
     end interface
 
@@ -1147,7 +785,7 @@ module glf90w
             import
             implicit none
             type(c_ptr), value, intent(in) :: monitor
-            type(c_ptr),        intent(in) :: ptr
+            type(c_ptr), value, intent(in) :: ptr
         end subroutine c_glfwSetMonitorUserPointer
 
         function c_glfwGetMonitorUserPointer(monitor) result(ptr) bind(C, name="glfwGetMonitorUserPointer")
@@ -1421,7 +1059,7 @@ module glf90w
             import
             implicit none
             type(c_ptr), value, intent(in) :: window
-            type(c_ptr),        intent(in) :: user_pointer
+            type(c_ptr), value, intent(in) :: user_pointer
         end subroutine c_glfwSetWindowUserPointer
 
         function c_glfwGetWindowUserPointer(window) result(user_pointer) bind(C, name="glfwGetWindowUserPointer")
@@ -1731,7 +1369,7 @@ module glf90w
             import
             implicit none
             integer(kind=c_int), value, intent(in) :: jid
-            type(c_ptr),                intent(in) :: user_pointer
+            type(c_ptr),         value, intent(in) :: user_pointer
         end subroutine glfwSetJoystickUserPointer
 
         function glfwGetJoystickUserPointer(jid) result(user_pointer) bind(C, name="glfwGetJoystickUserPointer")
@@ -1929,19 +1567,17 @@ module glf90w
         ! ----------------------------------------------------------------------
 
 
-        subroutine glfwInit(ierr)
+        recursive subroutine glfwInit(ierr)
             implicit none
             integer, optional, intent(out) :: ierr
 
             integer(kind=c_int) :: success
 
-            call force_static_fortran_linkage()
-
             success = c_glfwInit()
             if (present(ierr)) ierr = merge(1, 0, success == GLFW_FALSE)
         end subroutine glfwInit
 
-        subroutine glfwTerminate()
+        recursive subroutine glfwTerminate()
             implicit none
             type(GLF90Wwindow), pointer :: current, next
 
@@ -1961,7 +1597,7 @@ module glf90w
             nullify(glf90wJoystickCallback)
         end subroutine glfwTerminate
 
-        subroutine glfwInitAllocator(allocator)
+        recursive subroutine glfwInitAllocator(allocator)
             implicit none
             type(GLFWallocator), optional, intent(in) :: allocator
             type(c_GLFWallocator) :: c_allocator
@@ -1979,7 +1615,7 @@ module glf90w
         end subroutine glfwInitAllocator
 
 #if defined(VK_VERSION_1_0)
-        subroutine glfwInitVulkanLoader(loader)
+        recursive subroutine glfwInitVulkanLoader(loader)
             implicit none
             ! TODO This has to be the C interface with C-string argument. 
             ! Can I make a wrapper or have it in a way that allows
@@ -1998,7 +1634,7 @@ module glf90w
         end subroutine glfwInitVulkanLoader
 #endif
 
-        function glfwGetVersionString() result(string)
+        recursive function glfwGetVersionString() result(string)
             implicit none
             character(len=:, kind=c_char), pointer :: string
             type(c_ptr) :: c_string
@@ -2007,7 +1643,7 @@ module glf90w
             call c_f_strpointer(c_string, string, c_strlen(c_string))
         end function glfwGetVersionString
 
-        function glfwGetError(description) result(error_code)
+        recursive function glfwGetError(description) result(error_code)
             implicit none
             character(len=:, kind=c_char), pointer, optional :: description
             integer(kind=c_int) :: error_code
@@ -2024,7 +1660,7 @@ module glf90w
             end if
         end function glfwGetError
 
-        subroutine glfwSetErrorCallback(callback, prev_callback)
+        recursive subroutine glfwSetErrorCallback(callback, prev_callback)
             implicit none
             procedure(GLFWerrorfun), optional :: callback
             procedure(GLFWerrorfun), pointer, optional, intent(out) :: prev_callback
@@ -2041,7 +1677,7 @@ module glf90w
             end if
         end subroutine glfwSetErrorCallback
 
-        function glfwPlatformSupported(platform) result(supported)
+        recursive function glfwPlatformSupported(platform) result(supported)
             implicit none
             integer(kind=c_int), intent(in) :: platform
             logical                         :: supported
@@ -2049,7 +1685,7 @@ module glf90w
             supported = merge(.false., .true., c_glfwPlatformSupported(platform) == GLFW_FALSE)
         end function glfwPlatformSupported
 
-        function glfwGetMonitors() result(monitors)
+        recursive function glfwGetMonitors() result(monitors)
             implicit none
             type(GLFWmonitor), dimension(:), allocatable :: monitors
 
@@ -2066,14 +1702,14 @@ module glf90w
             end if
         end function glfwGetMonitors
 
-        function glfwGetPrimaryMonitor() result(monitor)
+        recursive function glfwGetPrimaryMonitor() result(monitor)
             implicit none
             type(GLFWmonitor) :: monitor
 
             monitor = GLFWmonitor(handle = c_glfwGetPrimaryMonitor())
         end function glfwGetPrimaryMonitor
 
-        subroutine glfwGetMonitorPos(monitor, x, y)
+        recursive subroutine glfwGetMonitorPos(monitor, x, y)
             implicit none
             type(GLFWmonitor),             intent(in)  :: monitor
             integer(kind=c_int), optional, intent(out) :: x, y
@@ -2081,7 +1717,7 @@ module glf90w
             call c_glfwGetMonitorPos(monitor%handle, x, y)
         end subroutine glfwGetMonitorPos
 
-        subroutine glfwGetMonitorWorkarea(monitor, x, y, width, height)
+        recursive subroutine glfwGetMonitorWorkarea(monitor, x, y, width, height)
             implicit none
             type(GLFWmonitor),             intent(in)  :: monitor
             integer(kind=c_int), optional, intent(out) :: x, y, width, height
@@ -2089,7 +1725,7 @@ module glf90w
             call c_glfwGetMonitorWorkarea(monitor%handle, x, y, width, height)
         end subroutine glfwGetMonitorWorkarea
 
-        subroutine glfwGetMonitorPhysicalSize(monitor, widthMM, heightMM)
+        recursive subroutine glfwGetMonitorPhysicalSize(monitor, widthMM, heightMM)
             implicit none
             type(GLFWmonitor),             intent(in)  :: monitor
             integer(kind=c_int), optional, intent(out) :: widthMM, heightMM
@@ -2097,7 +1733,7 @@ module glf90w
             call c_glfwGetMonitorPhysicalSize(monitor%handle, widthMM, heightMM)
         end subroutine glfwGetMonitorPhysicalSize
 
-        subroutine glfwGetMonitorContentScale(monitor, xscale, yscale)
+        recursive subroutine glfwGetMonitorContentScale(monitor, xscale, yscale)
             implicit none
             type(GLFWmonitor),            intent(in)  :: monitor
             real(kind=c_float), optional, intent(out) :: xscale, yscale
@@ -2105,7 +1741,7 @@ module glf90w
             call c_glfwGetMonitorContentScale(monitor%handle, xscale, yscale)
         end subroutine glfwGetMonitorContentScale
 
-        function glfwGetMonitorName(monitor) result(name)
+        recursive function glfwGetMonitorName(monitor) result(name)
             implicit none
             type(GLFWmonitor), intent(in) :: monitor
             character(len=:), pointer     :: name
@@ -2120,7 +1756,7 @@ module glf90w
             end if
         end function glfwGetMonitorName
 
-        subroutine glfwSetMonitorUserPointer(monitor, user_pointer)
+        recursive subroutine glfwSetMonitorUserPointer(monitor, user_pointer)
             implicit none
             type(GLFWmonitor), intent(in) :: monitor
             type(c_ptr),       intent(in) :: user_pointer
@@ -2128,7 +1764,7 @@ module glf90w
             call c_glfwSetMonitorUserPointer(monitor%handle, user_pointer)
         end subroutine glfwSetMonitorUserPointer
 
-        function glfwGetMonitorUserPointer(monitor) result(user_pointer)
+        recursive function glfwGetMonitorUserPointer(monitor) result(user_pointer)
             implicit none
             type(GLFWmonitor), intent(in) :: monitor
             type(c_ptr)                   :: user_pointer
@@ -2136,7 +1772,7 @@ module glf90w
             user_pointer = c_glfwGetMonitorUserPointer(monitor%handle)
         end function glfwGetMonitorUserPointer
 
-        subroutine glfwSetMonitorCallback(callback, prev_callback)
+        recursive subroutine glfwSetMonitorCallback(callback, prev_callback)
             implicit none
             procedure(GLFWmonitorfun), optional :: callback
             procedure(GLFWmonitorfun), pointer, optional, intent(out) :: prev_callback
@@ -2153,7 +1789,7 @@ module glf90w
             end if
         end subroutine glfwSetMonitorCallback
 
-        function glfwGetVideoModes(monitor) result(vidmodes)
+        recursive function glfwGetVideoModes(monitor) result(vidmodes)
             implicit none
             type(GLFWmonitor), intent(in)            :: monitor
             type(GLFWvidmode), dimension(:), pointer :: vidmodes
@@ -2169,7 +1805,7 @@ module glf90w
             end if
         end function glfwGetVideoModes
 
-        function glfwGetVideoMode(monitor) result(vidmode)
+        recursive function glfwGetVideoMode(monitor) result(vidmode)
             implicit none
             type(GLFWmonitor), intent(in) :: monitor
             type(GLFWvidmode), pointer    :: vidmode
@@ -2184,7 +1820,7 @@ module glf90w
             end if
         end function glfwGetVideoMode
 
-        subroutine glfwSetGamma(monitor, gamma_val)
+        recursive subroutine glfwSetGamma(monitor, gamma_val)
             implicit none
             type(GLFWmonitor),  intent(in) :: monitor
             real(kind=c_float), intent(in) :: gamma_val
@@ -2192,7 +1828,7 @@ module glf90w
             call c_glfwSetGamma(monitor%handle, gamma_val)
         end subroutine glfwSetGamma
 
-        function glfwGetGammaRamp(monitor) result(gammaramp)
+        recursive function glfwGetGammaRamp(monitor) result(gammaramp)
             implicit none
             type(GLFWmonitor), intent(in) :: monitor
             type(GLFWgammaramp), pointer  :: gammaramp
@@ -2207,7 +1843,7 @@ module glf90w
             end if
         end function glfwGetGammaRamp
 
-        subroutine glfwSetGammaRamp(monitor, gammaramp)
+        recursive subroutine glfwSetGammaRamp(monitor, gammaramp)
             implicit none
             type(GLFWmonitor),           intent(in) :: monitor
             type(GLFWgammaramp), target, intent(in) :: gammaramp
@@ -2215,7 +1851,7 @@ module glf90w
             call c_glfwSetGammaRamp(monitor%handle, c_loc(gammaramp))
         end subroutine glfwSetGammaRamp
 
-        subroutine glfwWindowHintString(hint, val)
+        recursive subroutine glfwWindowHintString(hint, val)
             implicit none
             integer(kind=c_int),           intent(in) :: hint
             character(len=*, kind=c_char), intent(in) :: val
@@ -2223,7 +1859,7 @@ module glf90w
             call c_glfwWindowHintString(hint, f_c_string(val))
         end subroutine glfwWindowHintString
 
-        function glfwCreateWindow(width, height, title, monitor, share) result(window)
+        recursive function glfwCreateWindow(width, height, title, monitor, share) result(window)
             implicit none
             integer(kind=c_int),           intent(in) :: width, height
             character(len=*, kind=c_char), intent(in) :: title
@@ -2250,7 +1886,7 @@ module glf90w
             end if
         end function glfwCreateWindow
 
-        subroutine glfwDestroyWindow(window)
+        recursive subroutine glfwDestroyWindow(window)
             implicit none
             type(GLFWwindow), intent(in) :: window
 
@@ -2279,7 +1915,7 @@ module glf90w
             end do
         end subroutine glfwDestroyWindow
 
-        function glfwWindowShouldClose(window) result(closeflag)
+        recursive function glfwWindowShouldClose(window) result(closeflag)
             implicit none
             type(GLFWwindow), intent(in) :: window
             logical                      :: closeflag
@@ -2290,7 +1926,7 @@ module glf90w
             closeflag = merge(.false., .true., c_glfwWindowShouldClose(c_window) == GLFW_FALSE)
         end function glfwWindowShouldClose
 
-        subroutine glfwSetWindowShouldClose(window, val)
+        recursive subroutine glfwSetWindowShouldClose(window, val)
             implicit none
             type(GLFWwindow), intent(in) :: window
             logical,          intent(in) :: val
@@ -2301,7 +1937,7 @@ module glf90w
             call c_glfwSetWindowShouldClose(c_window, merge(GLFW_TRUE, GLFW_FALSE, val))
         end subroutine glfwSetWindowShouldClose
 
-        function glfwGetWindowTitle(window) result(title)
+        recursive function glfwGetWindowTitle(window) result(title)
             implicit none
             type(GLFWwindow), intent(in) :: window
             character(len=:), pointer    :: title
@@ -2318,7 +1954,7 @@ module glf90w
             end if
         end function glfwGetWindowTitle
 
-        subroutine glfwSetWindowTitle(window, title)
+        recursive subroutine glfwSetWindowTitle(window, title)
             implicit none
             type(GLFWwindow),              intent(in) :: window
             character(len=*, kind=c_char), intent(in) :: title
@@ -2329,7 +1965,7 @@ module glf90w
             call c_glfwSetWindowTitle(c_window, f_c_string(title))
         end subroutine glfwSetWindowTitle
 
-        subroutine glfwSetWindowIcon(window, images)
+        recursive subroutine glfwSetWindowIcon(window, images)
             implicit none
             type(GLFWwindow),                                intent(in) :: window
             type(GLFWimage), dimension(:), target, optional, intent(in) :: images
@@ -2344,7 +1980,7 @@ module glf90w
             end if
         end subroutine glfwSetWindowIcon
 
-        subroutine glfwGetWindowPos(window, x, y)
+        recursive subroutine glfwGetWindowPos(window, x, y)
             implicit none
             type(GLFWwindow),              intent(in)  :: window
             integer(kind=c_int), optional, intent(out) :: x, y
@@ -2355,7 +1991,7 @@ module glf90w
             call c_glfwGetWindowPos(c_window, x, y)
         end subroutine glfwGetWindowPos
 
-        subroutine glfwSetWindowPos(window, x, y)
+        recursive subroutine glfwSetWindowPos(window, x, y)
             implicit none
             type(GLFWwindow),    intent(in) :: window
             integer(kind=c_int), intent(in) :: x, y
@@ -2366,7 +2002,7 @@ module glf90w
             call c_glfwSetWindowPos(c_window, x, y)
         end subroutine glfwSetWindowPos
 
-        subroutine glfwGetWindowSize(window, width, height)
+        recursive subroutine glfwGetWindowSize(window, width, height)
             implicit none
             type(GLFWwindow),              intent(in)  :: window
             integer(kind=c_int), optional, intent(out) :: width, height
@@ -2377,7 +2013,7 @@ module glf90w
             call c_glfwGetWindowSize(c_window, width, height)
         end subroutine glfwGetWindowSize
 
-        subroutine glfwSetWindowSizeLimits(window, minwidth, minheight, maxwidth, maxheight)
+        recursive subroutine glfwSetWindowSizeLimits(window, minwidth, minheight, maxwidth, maxheight)
             implicit none
             type(GLFWwindow),    intent(in) :: window
             integer(kind=c_int), intent(in) :: minwidth, minheight, maxwidth, maxheight
@@ -2388,7 +2024,7 @@ module glf90w
             call c_glfwSetWindowSizeLimits(c_window, minwidth, minheight, maxwidth, maxheight)
         end subroutine glfwSetWindowSizeLimits
 
-        subroutine glfwSetWindowAspectRatio(window, numer, denom)
+        recursive subroutine glfwSetWindowAspectRatio(window, numer, denom)
             implicit none
             type(GLFWwindow),    intent(in) :: window
             integer(kind=c_int), intent(in) :: numer, denom
@@ -2399,7 +2035,7 @@ module glf90w
             call c_glfwSetWindowAspectRatio(c_window, numer, denom)
         end subroutine glfwSetWindowAspectRatio
 
-        subroutine glfwSetWindowSize(window, width, height)
+        recursive subroutine glfwSetWindowSize(window, width, height)
             implicit none
             type(GLFWwindow),    intent(in) :: window
             integer(kind=c_int), intent(in) :: width, height
@@ -2410,7 +2046,7 @@ module glf90w
             call c_glfwSetWindowSize(c_window, width, height)
         end subroutine glfwSetWindowSize
 
-        subroutine glfwGetFramebufferSize(window, width, height)
+        recursive subroutine glfwGetFramebufferSize(window, width, height)
             implicit none
             type(GLFWwindow),              intent(in)  :: window
             integer(kind=c_int), optional, intent(out) :: width, height
@@ -2421,7 +2057,7 @@ module glf90w
             call c_glfwGetFramebufferSize(c_window, width, height)
         end subroutine glfwGetFramebufferSize
 
-        subroutine glfwGetWindowFrameSize(window, left, top, right, bottom)
+        recursive subroutine glfwGetWindowFrameSize(window, left, top, right, bottom)
             implicit none
             type(GLFWwindow),              intent(in)  :: window
             integer(kind=c_int), optional, intent(out) :: left, top, right, bottom
@@ -2432,7 +2068,7 @@ module glf90w
             call c_glfwGetWindowFrameSize(c_window, left, top, right, bottom)
         end subroutine glfwGetWindowFrameSize
 
-        subroutine glfwGetWindowContentScale(window, xscale, yscale)
+        recursive subroutine glfwGetWindowContentScale(window, xscale, yscale)
             implicit none
             type(GLFWwindow),             intent(in)  :: window
             real(kind=c_float), optional, intent(out) :: xscale, yscale
@@ -2443,7 +2079,7 @@ module glf90w
             call c_glfwGetWindowContentScale(c_window, xscale, yscale)
         end subroutine glfwGetWindowContentScale
 
-        function glfwGetWindowOpacity(window) result(opacity)
+        recursive function glfwGetWindowOpacity(window) result(opacity)
             implicit none
             type(GLFWwindow), intent(in) :: window
             real(kind=c_float)           :: opacity
@@ -2454,7 +2090,7 @@ module glf90w
             opacity = c_glfwGetWindowOpacity(c_window)
         end function glfwGetWindowOpacity
 
-        subroutine glfwSetWindowOpacity(window, opacity)
+        recursive subroutine glfwSetWindowOpacity(window, opacity)
             implicit none
             type(GLFWwindow),   intent(in) :: window
             real(kind=c_float), intent(in) :: opacity
@@ -2465,7 +2101,7 @@ module glf90w
             call c_glfwSetWindowOpacity(c_window, opacity)
         end subroutine glfwSetWindowOpacity
 
-        subroutine glfwIconifyWindow(window)
+        recursive subroutine glfwIconifyWindow(window)
             implicit none
             type(GLFWwindow), intent(in) :: window
 
@@ -2475,7 +2111,7 @@ module glf90w
             call c_glfwIconifyWindow(c_window)
         end subroutine glfwIconifyWindow
 
-        subroutine glfwRestoreWindow(window)
+        recursive subroutine glfwRestoreWindow(window)
             implicit none
             type(GLFWwindow), intent(in) :: window
 
@@ -2485,7 +2121,7 @@ module glf90w
             call c_glfwRestoreWindow(c_window)
         end subroutine glfwRestoreWindow
 
-        subroutine glfwMaximizeWindow(window)
+        recursive subroutine glfwMaximizeWindow(window)
             implicit none
             type(GLFWwindow), intent(in) :: window
 
@@ -2495,7 +2131,7 @@ module glf90w
             call c_glfwMaximizeWindow(c_window)
         end subroutine glfwMaximizeWindow
 
-        subroutine glfwShowWindow(window)
+        recursive subroutine glfwShowWindow(window)
             implicit none
             type(GLFWwindow), intent(in) :: window
 
@@ -2505,7 +2141,7 @@ module glf90w
             call c_glfwShowWindow(c_window)
         end subroutine glfwShowWindow
 
-        subroutine glfwHideWindow(window)
+        recursive subroutine glfwHideWindow(window)
             implicit none
             type(GLFWwindow), intent(in) :: window
 
@@ -2515,7 +2151,7 @@ module glf90w
             call c_glfwHideWindow(c_window)
         end subroutine glfwHideWindow
 
-        subroutine glfwFocusWindow(window)
+        recursive subroutine glfwFocusWindow(window)
             implicit none
             type(GLFWwindow), intent(in) :: window
 
@@ -2525,7 +2161,7 @@ module glf90w
             call c_glfwFocusWindow(c_window)
         end subroutine glfwFocusWindow
 
-        subroutine glfwRequestWindowAttention(window)
+        recursive subroutine glfwRequestWindowAttention(window)
             implicit none
             type(GLFWwindow), intent(in) :: window
 
@@ -2535,7 +2171,7 @@ module glf90w
             call c_glfwRequestWindowAttention(c_window)
         end subroutine glfwRequestWindowAttention
 
-        function glfwGetWindowMonitor(window) result(monitor)
+        recursive function glfwGetWindowMonitor(window) result(monitor)
             implicit none
             type(GLFWwindow), intent(in) :: window
             type(GLFWmonitor)            :: monitor
@@ -2546,7 +2182,7 @@ module glf90w
             monitor = GLFWmonitor(handle = c_glfwGetWindowMonitor(c_window))
         end function glfwGetWindowMonitor
 
-        subroutine glfwSetWindowMonitor(window, monitor, x, y, width, height, refresh_rate)
+        recursive subroutine glfwSetWindowMonitor(window, monitor, x, y, width, height, refresh_rate)
             implicit none
             type(GLFWwindow),            intent(in) :: window
             type(GLFWmonitor), optional, intent(in) :: monitor
@@ -2562,7 +2198,7 @@ module glf90w
             call c_glfwSetWindowMonitor(c_window, c_monitor, x, y, width, height, refresh_rate)
         end subroutine glfwSetWindowMonitor
 
-        function glfwGetWindowAttrib(window, attrib) result(val)
+        recursive function glfwGetWindowAttrib(window, attrib) result(val)
             implicit none
             type(GLFWwindow),    intent(in) :: window
             integer(kind=c_int), intent(in) :: attrib
@@ -2574,7 +2210,7 @@ module glf90w
             val = c_glfwGetWindowAttrib(c_window, attrib)
         end function glfwGetWindowAttrib
 
-        subroutine glfwSetWindowAttrib(window, attrib, val)
+        recursive subroutine glfwSetWindowAttrib(window, attrib, val)
             implicit none
             type(GLFWwindow),    intent(in) :: window
             integer(kind=c_int), intent(in) :: attrib
@@ -2586,7 +2222,7 @@ module glf90w
             call c_glfwSetWindowAttrib(c_window, attrib, val)
         end subroutine glfwSetWindowAttrib
 
-        subroutine glfwSetWindowUserPointer(window, user_pointer)
+        recursive subroutine glfwSetWindowUserPointer(window, user_pointer)
             implicit none
             type(GLFWwindow), intent(in) :: window
             type(c_ptr),      intent(in) :: user_pointer
@@ -2597,7 +2233,7 @@ module glf90w
             call c_glfwSetWindowUserPointer(c_window, user_pointer)
         end subroutine glfwSetWindowUserPointer
 
-        function glfwGetWindowUserPointer(window) result(user_pointer)
+        recursive function glfwGetWindowUserPointer(window) result(user_pointer)
             implicit none
             type(GLFWwindow), intent(in) :: window
             type(c_ptr)                  :: user_pointer
@@ -2608,7 +2244,7 @@ module glf90w
             user_pointer = c_glfwGetWindowUserPointer(c_window)
         end function glfwGetWindowUserPointer
 
-        subroutine glfwSetWindowPosCallback(window, callback, prev_callback)
+        recursive subroutine glfwSetWindowPosCallback(window, callback, prev_callback)
             implicit none
             type(GLFWwindow), intent(in)          :: window
             procedure(GLFWwindowposfun), optional :: callback
@@ -2628,7 +2264,7 @@ module glf90w
             end if
         end subroutine glfwSetWindowPosCallback
 
-        subroutine glfwSetWindowSizeCallback(window, callback, prev_callback)
+        recursive subroutine glfwSetWindowSizeCallback(window, callback, prev_callback)
             implicit none
             type(GLFWwindow), intent(in)           :: window
             procedure(GLFWwindowsizefun), optional :: callback
@@ -2648,7 +2284,7 @@ module glf90w
             end if
         end subroutine glfwSetWindowSizeCallback
 
-        subroutine glfwSetWindowCloseCallback(window, callback, prev_callback)
+        recursive subroutine glfwSetWindowCloseCallback(window, callback, prev_callback)
             implicit none
             type(GLFWwindow), intent(in)            :: window
             procedure(GLFWwindowclosefun), optional :: callback
@@ -2668,7 +2304,7 @@ module glf90w
             end if
         end subroutine glfwSetWindowCloseCallback
 
-        subroutine glfwSetWindowRefreshCallback(window, callback, prev_callback)
+        recursive subroutine glfwSetWindowRefreshCallback(window, callback, prev_callback)
             implicit none
             type(GLFWwindow), intent(in)              :: window
             procedure(GLFWwindowrefreshfun), optional :: callback
@@ -2688,7 +2324,7 @@ module glf90w
             end if
         end subroutine glfwSetWindowRefreshCallback
 
-        subroutine glfwSetWindowFocusCallback(window, callback, prev_callback)
+        recursive subroutine glfwSetWindowFocusCallback(window, callback, prev_callback)
             implicit none
             type(GLFWwindow), intent(in)            :: window
             procedure(GLFWwindowfocusfun), optional :: callback
@@ -2708,7 +2344,7 @@ module glf90w
             end if
         end subroutine glfwSetWindowFocusCallback
 
-        subroutine glfwSetWindowIconifyCallback(window, callback, prev_callback)
+        recursive subroutine glfwSetWindowIconifyCallback(window, callback, prev_callback)
             implicit none
             type(GLFWwindow), intent(in)              :: window
             procedure(GLFWwindowiconifyfun), optional :: callback
@@ -2728,7 +2364,7 @@ module glf90w
             end if
         end subroutine glfwSetWindowIconifyCallback
 
-        subroutine glfwSetWindowMaximizeCallback(window, callback, prev_callback)
+        recursive subroutine glfwSetWindowMaximizeCallback(window, callback, prev_callback)
             implicit none
             type(GLFWwindow), intent(in)               :: window
             procedure(GLFWwindowmaximizefun), optional :: callback
@@ -2748,7 +2384,7 @@ module glf90w
             end if
         end subroutine glfwSetWindowMaximizeCallback
 
-        subroutine glfwSetFramebufferSizeCallback(window, callback, prev_callback)
+        recursive subroutine glfwSetFramebufferSizeCallback(window, callback, prev_callback)
             implicit none
             type(GLFWwindow), intent(in)                :: window
             procedure(GLFWframebuffersizefun), optional :: callback
@@ -2768,7 +2404,7 @@ module glf90w
             end if
         end subroutine glfwSetFramebufferSizeCallback
 
-        subroutine glfwSetWindowContentScaleCallback(window, callback, prev_callback)
+        recursive subroutine glfwSetWindowContentScaleCallback(window, callback, prev_callback)
             implicit none
             type(GLFWwindow), intent(in)                   :: window
             procedure(GLFWwindowcontentscalefun), optional :: callback
@@ -2788,7 +2424,7 @@ module glf90w
             end if
         end subroutine glfwSetWindowContentScaleCallback
 
-        function glfwGetInputMode(window, mode) result(val)
+        recursive function glfwGetInputMode(window, mode) result(val)
             implicit none
             type(GLFWwindow),    intent(in) :: window
             integer(kind=c_int), intent(in) :: mode
@@ -2800,7 +2436,7 @@ module glf90w
             val = c_glfwGetInputMode(c_window, mode)
         end function glfwGetInputMode
 
-        subroutine glfwSetInputMode(window, mode, val)
+        recursive subroutine glfwSetInputMode(window, mode, val)
             implicit none
             type(GLFWwindow),    intent(in) :: window
             integer(kind=c_int), intent(in) :: mode
@@ -2812,14 +2448,14 @@ module glf90w
             call c_glfwSetInputMode(c_window, mode, val)
         end subroutine glfwSetInputMode
 
-        function glfwRawMouseMotionSupported() result(supported)
+        recursive function glfwRawMouseMotionSupported() result(supported)
             implicit none
             logical :: supported
 
             supported = merge(.false., .true., c_glfwRawMouseMotionSupported() == GLFW_FALSE)
         end function glfwRawMouseMotionSupported
 
-        function glfwGetKeyName(key, scancode) result(name)
+        recursive function glfwGetKeyName(key, scancode) result(name)
             implicit none
             integer(kind=c_int), intent(in)        :: key
             integer(kind=c_int), intent(in)        :: scancode
@@ -2835,7 +2471,7 @@ module glf90w
             end if
         end function glfwGetKeyName
 
-        function glfwGetKey(window, key) result(status)
+        recursive function glfwGetKey(window, key) result(status)
             implicit none
             type(GLFWwindow),    intent(in) :: window
             integer(kind=c_int), intent(in) :: key
@@ -2847,7 +2483,7 @@ module glf90w
             status = c_glfwGetKey(c_window, key)
         end function glfwGetKey
 
-        function glfwGetMouseButton(window, button) result(status)
+        recursive function glfwGetMouseButton(window, button) result(status)
             implicit none
             type(GLFWwindow),    intent(in) :: window
             integer(kind=c_int), intent(in) :: button
@@ -2859,7 +2495,7 @@ module glf90w
             status = c_glfwGetMouseButton(c_window, button)
         end function glfwGetMouseButton
 
-        subroutine glfwGetCursorPos(window, x, y)
+        recursive subroutine glfwGetCursorPos(window, x, y)
             implicit none
             type(GLFWwindow),              intent(in)  :: window
             real(kind=c_double), optional, intent(out) :: x, y
@@ -2870,7 +2506,7 @@ module glf90w
             call c_glfwGetCursorPos(c_window, x, y)
         end subroutine glfwGetCursorPos
 
-        subroutine glfwSetCursorPos(window, x, y)
+        recursive subroutine glfwSetCursorPos(window, x, y)
             implicit none
             type(GLFWwindow),    intent(in) :: window
             real(kind=c_double), intent(in) :: x, y
@@ -2881,7 +2517,7 @@ module glf90w
             call c_glfwSetCursorPos(c_window, x, y)
         end subroutine glfwSetCursorPos
 
-        function glfwCreateCursor(image, xhot, yhot) result(cursor)
+        recursive function glfwCreateCursor(image, xhot, yhot) result(cursor)
             implicit none
             type(GLFWimage), target, intent(in) :: image
             integer(kind=c_int),     intent(in) :: xhot, yhot
@@ -2891,7 +2527,7 @@ module glf90w
             cursor = GLFWcursor(handle = c_glfwCreateCursor(c_loc(image), xhot, yhot))
         end function glfwCreateCursor
 
-        function glfwCreateStandardCursor(cursor_shape) result(cursor)
+        recursive function glfwCreateStandardCursor(cursor_shape) result(cursor)
             implicit none
             integer(kind=c_int), intent(in) :: cursor_shape
             type(GLFWcursor)                :: cursor
@@ -2899,14 +2535,14 @@ module glf90w
             cursor = GLFWcursor(handle = c_glfwCreateStandardCursor(cursor_shape))
         end function glfwCreateStandardCursor
 
-        subroutine glfwDestroyCursor(cursor)
+        recursive subroutine glfwDestroyCursor(cursor)
             implicit none
             type(GLFWcursor), intent(in) :: cursor
 
             call c_glfwDestroyCursor(cursor%handle)
         end subroutine glfwDestroyCursor
 
-        subroutine glfwSetCursor(window, cursor)
+        recursive subroutine glfwSetCursor(window, cursor)
             implicit none
             type(GLFWwindow), intent(in) :: window
             type(GLFWcursor), optional, intent(in) :: cursor
@@ -2921,7 +2557,7 @@ module glf90w
             call c_glfwSetCursor(c_window, c_cursor)
         end subroutine glfwSetCursor
 
-        subroutine glfwSetKeyCallback(window, callback, prev_callback)
+        recursive subroutine glfwSetKeyCallback(window, callback, prev_callback)
             implicit none
             type(GLFWwindow), intent(in)     :: window
             procedure(GLFWkeyfun), optional  :: callback
@@ -2941,7 +2577,7 @@ module glf90w
             end if
         end subroutine glfwSetKeyCallback
 
-        subroutine glfwSetCharCallback(window, callback, prev_callback)
+        recursive subroutine glfwSetCharCallback(window, callback, prev_callback)
             implicit none
             type(GLFWwindow), intent(in)     :: window
             procedure(GLFWcharfun), optional :: callback
@@ -2961,7 +2597,7 @@ module glf90w
             end if
         end subroutine glfwSetCharCallback
 
-        subroutine glfwSetCharModsCallback(window, callback, prev_callback)
+        recursive subroutine glfwSetCharModsCallback(window, callback, prev_callback)
             implicit none
             type(GLFWwindow), intent(in)         :: window
             procedure(GLFWcharmodsfun), optional :: callback
@@ -2981,7 +2617,7 @@ module glf90w
             end if
         end subroutine glfwSetCharModsCallback
 
-        subroutine glfwSetMouseButtonCallback(window, callback, prev_callback)
+        recursive subroutine glfwSetMouseButtonCallback(window, callback, prev_callback)
             implicit none
             type(GLFWwindow), intent(in)            :: window
             procedure(GLFWmousebuttonfun), optional :: callback
@@ -3001,7 +2637,7 @@ module glf90w
             end if
         end subroutine glfwSetMouseButtonCallback
 
-        subroutine glfwSetCursorPosCallback(window, callback, prev_callback)
+        recursive subroutine glfwSetCursorPosCallback(window, callback, prev_callback)
             implicit none
             type(GLFWwindow), intent(in)          :: window
             procedure(GLFWcursorposfun), optional :: callback
@@ -3021,7 +2657,7 @@ module glf90w
             end if
         end subroutine glfwSetCursorPosCallback
 
-        subroutine glfwSetCursorEnterCallback(window, callback, prev_callback)
+        recursive subroutine glfwSetCursorEnterCallback(window, callback, prev_callback)
             implicit none
             type(GLFWwindow), intent(in)            :: window
             procedure(GLFWcursorenterfun), optional :: callback
@@ -3041,7 +2677,7 @@ module glf90w
             end if
         end subroutine glfwSetCursorEnterCallback
 
-        subroutine glfwSetScrollCallback(window, callback, prev_callback)
+        recursive subroutine glfwSetScrollCallback(window, callback, prev_callback)
             implicit none
             type(GLFWwindow), intent(in)       :: window
             procedure(GLFWscrollfun), optional :: callback
@@ -3061,7 +2697,7 @@ module glf90w
             end if
         end subroutine glfwSetScrollCallback
 
-        subroutine glfwSetDropCallback(window, callback, prev_callback)
+        recursive subroutine glfwSetDropCallback(window, callback, prev_callback)
             implicit none
             type(GLFWwindow), intent(in)     :: window
             procedure(GLFWdropfun), optional :: callback
@@ -3081,7 +2717,7 @@ module glf90w
             end if
         end subroutine glfwSetDropCallback
 
-        function glfwJoystickPresent(jid) result(is_present)
+        recursive function glfwJoystickPresent(jid) result(is_present)
             implicit none
             integer(kind=c_int), intent(in) :: jid
             logical                         :: is_present
@@ -3089,7 +2725,7 @@ module glf90w
             is_present = merge(.false., .true., c_glfwJoystickPresent(jid) == GLFW_FALSE)
         end function glfwJoystickPresent
 
-        function glfwGetJoystickAxes(jid) result(axes)
+        recursive function glfwGetJoystickAxes(jid) result(axes)
             implicit none
             integer(kind=c_int), intent(in)           :: jid
             real(kind=c_float), dimension(:), pointer :: axes
@@ -3106,7 +2742,7 @@ module glf90w
             end if
         end function glfwGetJoystickAxes
 
-        function glfwGetJoystickButtons(jid) result(states)
+        recursive function glfwGetJoystickButtons(jid) result(states)
             implicit none
             integer(kind=c_int), intent(in)               :: jid
             character(kind=c_char), dimension(:), pointer :: states
@@ -3122,7 +2758,7 @@ module glf90w
             end if
         end function glfwGetJoystickButtons
 
-        function glfwGetJoystickHats(jid) result(states)
+        recursive function glfwGetJoystickHats(jid) result(states)
             implicit none
             integer(kind=c_int), intent(in)               :: jid
             character(kind=c_char), dimension(:), pointer :: states
@@ -3138,7 +2774,7 @@ module glf90w
             end if
         end function glfwGetJoystickHats
 
-        function glfwGetJoystickName(jid) result(name)
+        recursive function glfwGetJoystickName(jid) result(name)
             implicit none
             integer(kind=c_int), intent(in) :: jid
             character(len=:), pointer       :: name
@@ -3153,7 +2789,7 @@ module glf90w
             end if
         end function glfwGetJoystickName
 
-        function glfwGetJoystickGUID(jid) result(guid)
+        recursive function glfwGetJoystickGUID(jid) result(guid)
             implicit none
             integer(kind=c_int), intent(in) :: jid
             character(len=:), pointer       :: guid
@@ -3168,7 +2804,7 @@ module glf90w
             end if
         end function glfwGetJoystickGUID
 
-        function glfwJoystickIsGamepad(jid) result(is_gamepad)
+        recursive function glfwJoystickIsGamepad(jid) result(is_gamepad)
             implicit none
             integer(kind=c_int), intent(in) :: jid
             logical                         :: is_gamepad
@@ -3176,7 +2812,7 @@ module glf90w
             is_gamepad = merge(.false., .true., c_glfwJoystickIsGamepad(jid) == GLFW_FALSE)
         end function glfwJoystickIsGamepad
 
-        subroutine glfwSetJoystickCallback(callback, prev_callback)
+        recursive subroutine glfwSetJoystickCallback(callback, prev_callback)
             implicit none
             procedure(GLFWjoystickfun), optional :: callback
             procedure(GLFWjoystickfun), pointer, optional, intent(out) :: prev_callback
@@ -3193,7 +2829,7 @@ module glf90w
             end if
         end subroutine glfwSetJoystickCallback
 
-        subroutine glfwUpdateGamepadMappings(mappings, ierr)
+        recursive subroutine glfwUpdateGamepadMappings(mappings, ierr)
             implicit none
             character(len=*, kind=c_char), intent(in)  :: mappings
             integer, optional,             intent(out) :: ierr
@@ -3204,7 +2840,7 @@ module glf90w
             if (present(ierr)) ierr = merge(1, 0, success == GLFW_FALSE)
         end subroutine glfwUpdateGamepadMappings
 
-        function glfwGetGamepadName(jid) result(name)
+        recursive function glfwGetGamepadName(jid) result(name)
             implicit none
             integer(kind=c_int), intent(in)        :: jid
             character(len=:, kind=c_char), pointer :: name
@@ -3219,7 +2855,7 @@ module glf90w
             end if
         end function glfwGetGamepadName
 
-        subroutine glfwGetGamepadState(jid, state, ierr)
+        recursive subroutine glfwGetGamepadState(jid, state, ierr)
             implicit none
             integer(kind=c_int),    intent(in)  :: jid
             type(GLFWgamepadstate), intent(out) :: state
@@ -3231,7 +2867,7 @@ module glf90w
             if (present(ierr)) ierr = merge(1, 0, success == GLFW_FALSE)
         end subroutine glfwGetGamepadState
 
-        subroutine glfwSetClipboardString(window, string)
+        recursive subroutine glfwSetClipboardString(window, string)
             implicit none
             type(GLFWwindow), optional,    intent(in) :: window
             character(len=*, kind=c_char), intent(in) :: string
@@ -3243,7 +2879,7 @@ module glf90w
             call c_glfwSetClipboardString(c_window, f_c_string(string))
         end subroutine glfwSetClipboardString
 
-        function glfwGetClipboardString(window) result(string)
+        recursive function glfwGetClipboardString(window) result(string)
             implicit none
             type(GLFWwindow), optional, intent(in) :: window
             character(len=:, kind=c_char), pointer :: string
@@ -3262,7 +2898,7 @@ module glf90w
             end if
         end function glfwGetClipboardString
 
-        subroutine glfwMakeContextCurrent(window)
+        recursive subroutine glfwMakeContextCurrent(window)
             implicit none
             type(GLFWwindow), optional, intent(in) :: window
 
@@ -3276,7 +2912,7 @@ module glf90w
             end if
         end subroutine glfwMakeContextCurrent
 
-        function glfwGetCurrentContext() result(window)
+        recursive function glfwGetCurrentContext() result(window)
             implicit none
             type(GLFWwindow) :: window
             
@@ -3286,7 +2922,7 @@ module glf90w
             window = GLFWwindow(handle = find_window(c_window))
         end function glfwGetCurrentContext
 
-        subroutine glfwSwapBuffers(window)
+        recursive subroutine glfwSwapBuffers(window)
             implicit none
             type(GLFWwindow), intent(in) :: window
 
@@ -3296,7 +2932,7 @@ module glf90w
             call c_glfwSwapBuffers(c_window)
         end subroutine glfwSwapBuffers
 
-        function glfwExtensionSupported(extension) result(supported)
+        recursive function glfwExtensionSupported(extension) result(supported)
             implicit none
             character(len=*, kind=c_char), intent(in) :: extension
             logical                                   :: supported
@@ -3304,7 +2940,7 @@ module glf90w
             supported = merge(.false., .true., c_glfwExtensionSupported(f_c_string(extension)) == GLFW_FALSE)
         end function glfwExtensionSupported
 
-        function glfwGetProcAddress(procname) result(procaddr)
+        recursive function glfwGetProcAddress(procname) result(procaddr)
             implicit none
             character(len=*, kind=c_char), intent(in) :: procname
             type(c_funptr)                            :: procaddr
@@ -3312,7 +2948,7 @@ module glf90w
             procaddr = c_glfwGetProcAddress(f_c_string(procname))
         end function glfwGetProcAddress
 
-        function glfwVulkanSupported() result(supported)
+        recursive function glfwVulkanSupported() result(supported)
             implicit none
             logical :: supported
 
@@ -3320,7 +2956,7 @@ module glf90w
         end function glfwVulkanSupported
 
 #if defined(VK_VERSION_1_0)
-        function glfwGetInstanceProcAddress(instance, procname) result(procaddr)
+        recursive function glfwGetInstanceProcAddress(instance, procname) result(procaddr)
             implicit none
             type(c_ptr),                   intent(in) :: instance
             character(len=*, kind=c_char), intent(in) :: procname
@@ -3329,7 +2965,7 @@ module glf90w
             procaddr = c_glfwGetInstanceProcAddress(instance, f_c_string(procname))
         end function glfwGetInstanceProcAddress
 
-        function glfwGetPhysicalDevicePresentationSupport(instance, device, queuefamily) result(supported)
+        recursive function glfwGetPhysicalDevicePresentationSupport(instance, device, queuefamily) result(supported)
             implicit none
             type(c_ptr),             intent(in) :: instance
             type(c_ptr),             intent(in) :: device
@@ -3343,7 +2979,7 @@ module glf90w
         ! TODO Vulkan types for allocator, surface, and result? 
         ! But also opaque pointer types for instance, device and what-not?
         ! This asks for a whole Vulkan Fortran binding OMG
-        function glfwCreateWindowSurface(instance, window, allocator, surface) result(res)
+        recursive function glfwCreateWindowSurface(instance, window, allocator, surface) result(res)
             implicit none
             type(c_ptr), intent(in) :: instance
             type(GLFWwindow), intent(in) :: window
@@ -3362,7 +2998,7 @@ module glf90w
         end function glfwCreateWindowSurface
 #endif
 
-        function glfwGetRequiredInstanceExtensions() result(names)
+        recursive function glfwGetRequiredInstanceExtensions() result(names)
             implicit none
             character(len=:, kind=c_char), dimension(:), allocatable :: names
 
@@ -3386,6 +3022,9 @@ module glf90w
                     call c_f_strpointer(c_array(i), ptr, c_strlen(c_array(i)))
                     names(i) = ptr
                 end do
+            else
+                ! Vulkan unavailable or error: return an empty array, never an unallocated result
+                allocate(character(len=0, kind=c_char) :: names(0))
             end if
         end function glfwGetRequiredInstanceExtensions
 
@@ -3399,7 +3038,7 @@ module glf90w
         ! Therefore there shouldn't be a need to check "associated(glf90wSomeCallback)"
         ! But remember to check here if something goes wrong (?)
 
-        subroutine glf90wErrorWrapper(error_code, desc_ptr) bind(C)
+        recursive subroutine glf90wErrorWrapper(error_code, desc_ptr) bind(C)
             implicit none
             integer(kind=c_int), value, intent(in) :: error_code
             type(c_ptr),         value, intent(in) :: desc_ptr
@@ -3417,7 +3056,7 @@ module glf90w
             call glf90wErrorCallback(f_error_code, f_desc)
         end subroutine glf90wErrorWrapper
 
-        subroutine glf90wWindowPosWrapper(c_window, x, y) bind(C)
+        recursive subroutine glf90wWindowPosWrapper(c_window, x, y) bind(C)
             implicit none
             type(c_ptr),         value, intent(in) :: c_window
             integer(kind=c_int), value, intent(in) :: x, y
@@ -3431,7 +3070,7 @@ module glf90w
             call window%pos(GLFWwindow(handle = window), f_x, f_y)
         end subroutine glf90wWindowPosWrapper
 
-        subroutine glf90wWindowSizeWrapper(c_window, width, height) bind(C)
+        recursive subroutine glf90wWindowSizeWrapper(c_window, width, height) bind(C)
             implicit none
             type(c_ptr),         value, intent(in) :: c_window
             integer(kind=c_int), value, intent(in) :: width, height
@@ -3445,7 +3084,7 @@ module glf90w
             call window%size(GLFWwindow(handle = window), f_width, f_height)
         end subroutine glf90wWindowSizeWrapper
 
-        subroutine glf90wWindowCloseWrapper(c_window) bind(C)
+        recursive subroutine glf90wWindowCloseWrapper(c_window) bind(C)
             implicit none
             type(c_ptr), value, intent(in) :: c_window
 
@@ -3455,7 +3094,7 @@ module glf90w
             call window%close(GLFWwindow(handle = window))
         end subroutine glf90wWindowCloseWrapper
 
-        subroutine glf90wWindowRefreshWrapper(c_window) bind(C)
+        recursive subroutine glf90wWindowRefreshWrapper(c_window) bind(C)
             implicit none
             type(c_ptr), value, intent(in) :: c_window
 
@@ -3465,7 +3104,7 @@ module glf90w
             call window%refresh(GLFWwindow(handle = window))
         end subroutine glf90wWindowRefreshWrapper
 
-        subroutine glf90wWindowFocusWrapper(c_window, focused) bind(C)
+        recursive subroutine glf90wWindowFocusWrapper(c_window, focused) bind(C)
             implicit none
             type(c_ptr),         value, intent(in) :: c_window
             integer(kind=c_int), value, intent(in) :: focused
@@ -3476,7 +3115,7 @@ module glf90w
             call window%focus(GLFWwindow(handle = window), merge(.false., .true., focused == GLFW_FALSE))
         end subroutine glf90wWindowFocusWrapper
 
-        subroutine glf90wWindowIconifyWrapper(c_window, iconified) bind(C)
+        recursive subroutine glf90wWindowIconifyWrapper(c_window, iconified) bind(C)
             implicit none
             type(c_ptr),         value, intent(in) :: c_window
             integer(kind=c_int), value, intent(in) :: iconified
@@ -3487,7 +3126,7 @@ module glf90w
             call window%iconify(GLFWwindow(handle = window), merge(.false., .true., iconified == GLFW_FALSE))
         end subroutine glf90wWindowIconifyWrapper
 
-        subroutine glf90wWindowMaximizeWrapper(c_window, maximized) bind(C)
+        recursive subroutine glf90wWindowMaximizeWrapper(c_window, maximized) bind(C)
             implicit none
             type(c_ptr),         value, intent(in) :: c_window
             integer(kind=c_int), value, intent(in) :: maximized
@@ -3498,7 +3137,7 @@ module glf90w
             call window%maximize(GLFWwindow(handle = window), merge(.false., .true., maximized == GLFW_FALSE))
         end subroutine glf90wWindowMaximizeWrapper
 
-        subroutine glf90wFramebufferSizeWrapper(c_window, width, height) bind(C)
+        recursive subroutine glf90wFramebufferSizeWrapper(c_window, width, height) bind(C)
             implicit none
             type(c_ptr),         value, intent(in) :: c_window
             integer(kind=c_int), value, intent(in) :: width, height
@@ -3512,7 +3151,7 @@ module glf90w
             call window%framebuffer_size(GLFWwindow(handle = window), f_width, f_height)
         end subroutine glf90wFramebufferSizeWrapper
 
-        subroutine glf90wWindowContentScaleWrapper(c_window, xscale, yscale) bind(C)
+        recursive subroutine glf90wWindowContentScaleWrapper(c_window, xscale, yscale) bind(C)
             implicit none
             type(c_ptr),        value, intent(in) :: c_window
             real(kind=c_float), value, intent(in) :: xscale, yscale
@@ -3526,7 +3165,7 @@ module glf90w
             call window%content_scale(GLFWwindow(handle = window), f_xscale, f_yscale)
         end subroutine glf90wWindowContentScaleWrapper
 
-        subroutine glf90wMouseButtonWrapper(c_window, button, action, mods) bind(C)
+        recursive subroutine glf90wMouseButtonWrapper(c_window, button, action, mods) bind(C)
             implicit none
             type(c_ptr),         value, intent(in) :: c_window
             integer(kind=c_int), value, intent(in) :: button, action, mods
@@ -3541,7 +3180,7 @@ module glf90w
             call window%mouse(GLFWwindow(handle = window), f_button, f_action, f_mods)
         end subroutine glf90wMouseButtonWrapper
 
-        subroutine glf90wCursorPosWrapper(c_window, x, y) bind(C)
+        recursive subroutine glf90wCursorPosWrapper(c_window, x, y) bind(C)
             implicit none
             type(c_ptr),         value, intent(in) :: c_window
             real(kind=c_double), value, intent(in) :: x, y
@@ -3555,7 +3194,7 @@ module glf90w
             call window%cursor_pos(GLFWwindow(handle = window), f_x, f_y)
         end subroutine glf90wCursorPosWrapper
 
-        subroutine glf90wCursorEnterWrapper(c_window, entered) bind(C)
+        recursive subroutine glf90wCursorEnterWrapper(c_window, entered) bind(C)
             implicit none
             type(c_ptr),         value, intent(in) :: c_window
             integer(kind=c_int), value, intent(in) :: entered
@@ -3566,7 +3205,7 @@ module glf90w
             call window%cursor_enter(GLFWwindow(handle = window), merge(.false., .true., entered == GLFW_FALSE))
         end subroutine glf90wCursorEnterWrapper 
 
-        subroutine glf90wScrollWrapper(c_window, xoffset, yoffset) bind(C)
+        recursive subroutine glf90wScrollWrapper(c_window, xoffset, yoffset) bind(C)
             implicit none
             type(c_ptr),         value, intent(in) :: c_window
             real(kind=c_double), value, intent(in) :: xoffset, yoffset
@@ -3580,7 +3219,7 @@ module glf90w
             call window%scroll(GLFWwindow(handle = window), f_xoffset, f_yoffset)
         end subroutine glf90wScrollWrapper
 
-        subroutine glf90wKeyWrapper(c_window, key, scancode, action, mods) bind(C)
+        recursive subroutine glf90wKeyWrapper(c_window, key, scancode, action, mods) bind(C)
             implicit none
             type(c_ptr),         value, intent(in) :: c_window
             integer(kind=c_int), value, intent(in) :: key, scancode, action, mods
@@ -3596,7 +3235,7 @@ module glf90w
             call window%key(GLFWwindow(handle = window), f_key, f_scancode, f_action, f_mods)
         end subroutine glf90wKeyWrapper
 
-        subroutine glf90wCharWrapper(c_window, codepoint) bind(C)
+        recursive subroutine glf90wCharWrapper(c_window, codepoint) bind(C)
             implicit none
             type(c_ptr),         value, intent(in) :: c_window
             integer(kind=c_int), value, intent(in) :: codepoint
@@ -3609,7 +3248,7 @@ module glf90w
             call window%char(GLFWwindow(handle = window), f_codepoint)
         end subroutine glf90wCharWrapper
 
-        subroutine glf90wCharModsWrapper(c_window, codepoint, mods) bind(C)
+        recursive subroutine glf90wCharModsWrapper(c_window, codepoint, mods) bind(C)
             implicit none
             type(c_ptr),         value, intent(in) :: c_window
             integer(kind=c_int), value, intent(in) :: codepoint, mods
@@ -3623,7 +3262,7 @@ module glf90w
             call window%mods(GLFWwindow(handle = window), f_codepoint, f_mods)
         end subroutine glf90wCharModsWrapper
 
-        subroutine glf90wDropWrapper(c_window, path_count, paths) bind(C)
+        recursive subroutine glf90wDropWrapper(c_window, path_count, paths) bind(C)
             implicit none
             type(c_ptr),         value,         intent(in) :: c_window
             integer(kind=c_int), value,         intent(in) :: path_count
@@ -3650,7 +3289,7 @@ module glf90w
             call window%drop(GLFWwindow(handle = window), path_array)
         end subroutine glf90wDropWrapper
 
-        subroutine glf90wMonitorWrapper(monitor, event) bind(C)
+        recursive subroutine glf90wMonitorWrapper(monitor, event) bind(C)
             implicit none
             type(c_ptr),         value, intent(in) :: monitor
             integer(kind=c_int), value, intent(in) :: event
@@ -3662,7 +3301,7 @@ module glf90w
         end subroutine glf90wMonitorWrapper
 
 
-        subroutine glf90wJoystickWrapper(jid, event) bind(C)
+        recursive subroutine glf90wJoystickWrapper(jid, event) bind(C)
             implicit none
             integer(kind=c_int), value, intent(in) :: jid
             integer(kind=c_int), value, intent(in) :: event
@@ -3674,7 +3313,7 @@ module glf90w
         end subroutine glf90wJoystickWrapper
 
 
-        function find_window(c_window) result(glf90w_window)
+        recursive function find_window(c_window) result(glf90w_window)
             implicit none
             type(c_ptr), intent(in) :: c_window
             type(GLF90Wwindow), pointer :: glf90w_window
@@ -3765,7 +3404,7 @@ module glf90w
 
 #ifndef GLF90W_USE_INTRINSIC_C_F_STRPOINTER
         ! Obtain a Fortran pointer to a C string (char*)
-        subroutine c_f_strpointer(cstrptr, fstrptr, nchars)
+        recursive subroutine c_f_strpointer(cstrptr, fstrptr, nchars)
             implicit none
             type(c_ptr), target,       intent(in)  :: cstrptr
             character(len=:), pointer, intent(out) :: fstrptr

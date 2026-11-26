@@ -64,6 +64,25 @@ ENDIF()
 # --- Build GLFW library
 ADD_SUBDIRECTORY(glfw)
 
+# --- Generate GLFW constants as Fortran parameters
+FIND_PACKAGE(Python3 REQUIRED COMPONENTS Interpreter)
+
+# Generated next to glf90w.F90 so that '#include "glf90w_constants.inc"' resolves
+# relative to the including file (the file is ignored by git)
+SET(GLF90W_CONSTANTS_INC "${PROJECT_SOURCE_DIR}/src/glf90w_constants.inc")
+SET(GLF90W_GLFW_HEADER "${PROJECT_SOURCE_DIR}/glfw/include/GLFW/glfw3.h")
+
+ADD_CUSTOM_COMMAND(
+    OUTPUT ${GLF90W_CONSTANTS_INC}
+    COMMAND Python3::Interpreter
+            ${PROJECT_SOURCE_DIR}/tools/gen_constants.py
+            ${GLF90W_GLFW_HEADER}
+            ${GLF90W_CONSTANTS_INC}
+    DEPENDS ${PROJECT_SOURCE_DIR}/tools/gen_constants.py ${GLF90W_GLFW_HEADER}
+    COMMENT "Generating GLFW constants for GLF90W"
+    VERBATIM
+)
+
 # --- Build GLF90W Fortran bindings
 ADD_LIBRARY(glf90w)
 
@@ -78,9 +97,7 @@ SET_TARGET_PROPERTIES(glf90w PROPERTIES
 )
 
 TARGET_INCLUDE_DIRECTORIES(glf90w PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/mod")
-TARGET_INCLUDE_DIRECTORIES(glf90w PRIVATE "${PROJECT_SOURCE_DIR}/include")
-
-TARGET_SOURCES(glf90w PRIVATE src/glf90w.F90 src/glf90w.c)
+TARGET_SOURCES(glf90w PRIVATE src/glf90w.F90 ${GLF90W_CONSTANTS_INC})
 
 TARGET_LINK_LIBRARIES(glf90w PRIVATE glfw)
 
