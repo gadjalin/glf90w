@@ -32,11 +32,21 @@ ENDIF()
 
 OPTION(BUILD_SHARED_LIBS "Build shared libraries." OFF)
 
-# TODO Fortran 2023 support. And 2008 for compatibility?
-# Currently clashes with definition of f_c_string in glf90w.F90
+# Fortran 2023 provides f_c_string and c_f_strpointer as iso_c_binding intrinsics.
+# GLF90W uses its own implementations unless asked to use the intrinsics.
+OPTION(GLF90W_USE_INTRINSIC_F_C_STRING "Use the Fortran 2023 intrinsic f_c_string (requires a Fortran 2023 compiler)" OFF)
+OPTION(GLF90W_USE_INTRINSIC_C_F_STRPOINTER "Use the Fortran 2023 intrinsic c_f_strpointer (requires a Fortran 2023 compiler)" OFF)
+
+IF(GLF90W_USE_INTRINSIC_F_C_STRING OR GLF90W_USE_INTRINSIC_C_F_STRPOINTER)
+    SET(GLF90W_FORTRAN_STD 2023)
+ELSE()
+    SET(GLF90W_FORTRAN_STD 2018)
+ENDIF()
+MESSAGE(STATUS "Using Fortran ${GLF90W_FORTRAN_STD} standard")
+
 IF(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
     # Language Standard
-    ADD_COMPILE_OPTIONS("$<$<COMPILE_LANGUAGE:Fortran>:-std=f2018>")
+    ADD_COMPILE_OPTIONS("$<$<COMPILE_LANGUAGE:Fortran>:-std=f${GLF90W_FORTRAN_STD}>")
     # Debug
     ADD_COMPILE_OPTIONS("$<$<AND:$<COMPILE_LANGUAGE:Fortran>,$<CONFIG:Debug>>:-fbacktrace>")
     ADD_COMPILE_OPTIONS("$<$<COMPILE_LANGUAGE:Fortran>:-Wall;-Wextra;-Wimplicit-interface;-Wimplicit-procedure>")
@@ -98,6 +108,11 @@ SET_TARGET_PROPERTIES(glf90w PROPERTIES
 
 TARGET_INCLUDE_DIRECTORIES(glf90w PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/mod")
 TARGET_SOURCES(glf90w PRIVATE src/glf90w.F90 ${GLF90W_CONSTANTS_INC})
+
+TARGET_COMPILE_DEFINITIONS(glf90w PRIVATE
+    $<$<BOOL:${GLF90W_USE_INTRINSIC_F_C_STRING}>:GLF90W_USE_INTRINSIC_F_C_STRING>
+    $<$<BOOL:${GLF90W_USE_INTRINSIC_C_F_STRPOINTER}>:GLF90W_USE_INTRINSIC_C_F_STRPOINTER>
+)
 
 TARGET_LINK_LIBRARIES(glf90w PRIVATE glfw)
 

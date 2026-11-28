@@ -9,6 +9,14 @@
 !! Gaétan J.A.M. Jalin
 !! See end of file for complete licence description
 !! ------------------
+
+#ifndef GLF90W_USE_INTRINSIC_F_C_STRING
+#define f_c_string glf90w_f_c_string
+#endif
+#ifndef GLF90W_USE_INTRINSIC_C_F_STRPOINTER
+#define c_f_strpointer glf90w_c_f_strpointer
+#endif
+
 module glf90w
     use, intrinsic :: iso_c_binding
 
@@ -46,7 +54,10 @@ module glf90w
     type :: GLF90Wwindow
         private
         type(c_ptr), public :: handle = c_null_ptr
+        ! GLF90W owns the C GLFW user pointer to point back to the GLF90Wwindow instance.
+        type(c_ptr) :: user_pointer = c_null_ptr
         type(GLF90Wwindow), pointer :: next => null()
+
         procedure(GLFWwindowposfun),          pointer, nopass :: pos              => null()
         procedure(GLFWwindowsizefun),         pointer, nopass :: size             => null()
         procedure(GLFWwindowclosefun),        pointer, nopass :: close            => null()
@@ -87,51 +98,51 @@ module glf90w
     end type GLFWcursor
 
     public :: &
-        ! -- typedef void* (*GLFWallocatefun)(size_t size, void* user)
+        ! -- void* (*GLFWallocatefun)(size_t size, void* user)
         GLFWallocatefun, &
-        ! -- typedef void* (*GLFWreallocatefun)(void* block, size_t size, void* user)
+        ! -- void* (*GLFWreallocatefun)(void* block, size_t size, void* user)
         GLFWreallocatefun, &
-        ! -- typedef void (*GLFWdeallocatefun)(void* block, void* user)
+        ! -- void (*GLFWdeallocatefun)(void* block, void* user)
         GLFWdeallocatefun, &
-        ! -- typedef void (*GLFWerrorfun)(int error_code, char description)
+        ! -- void (*GLFWerrorfun)(int error_code, const char* description)
         GLFWerrorfun, &
-        ! -- typedef void (*GLFWwindowposfun)(GLFWwindow window, int x, int y)
+        ! -- void (*GLFWwindowposfun)(GLFWwindow window, int x, int y)
         GLFWwindowposfun, &
-        ! -- typedef void (*GLFWwindowsizefun)(GLFWwindow window, int x, int y)
+        ! -- void (*GLFWwindowsizefun)(GLFWwindow window, int width, int height)
         GLFWwindowsizefun, &
-        ! -- typedef void (*GLFWwindowclosefun)(GLFWwindow window);
+        ! -- void (*GLFWwindowclosefun)(GLFWwindow window);
         GLFWwindowclosefun, &
-        ! -- typedef void (*GLFWwindowrefreshfun)(GLFWwindow window);
+        ! -- void (*GLFWwindowrefreshfun)(GLFWwindow window);
         GLFWwindowrefreshfun, &
-        ! -- typedef void (*GLFWwindowfocusfun)(GLFWwindow window, int focused);
+        ! -- void (*GLFWwindowfocusfun)(GLFWwindow window, int focused);
         GLFWwindowfocusfun, &
-        ! -- typedef void (*GLFWwindowiconifyfun)(GLFWwindow window, int iconified);
+        ! -- void (*GLFWwindowiconifyfun)(GLFWwindow window, int iconified);
         GLFWwindowiconifyfun, &
-        ! -- typedef void (*GLFWwindowmaximizefun)(GLFWwindow window, int maximized);
+        ! -- void (*GLFWwindowmaximizefun)(GLFWwindow window, int maximized);
         GLFWwindowmaximizefun, &
-        ! -- typedef void (*GLFWframebuffersizefun)(GLFWwindow window, int width, int height);
+        ! -- void (*GLFWframebuffersizefun)(GLFWwindow window, int width, int height);
         GLFWframebuffersizefun, &
-        ! -- typedef void (*GLFWwindowcontentscalefun)(GLFWwindow window, float xscale, float yscale);
+        ! -- void (*GLFWwindowcontentscalefun)(GLFWwindow window, float xscale, float yscale);
         GLFWwindowcontentscalefun, &
-        ! -- typedef void (*GLFWmousebuttonfun)(GLFWwindow window, int button, int action, int mods);
+        ! -- void (*GLFWmousebuttonfun)(GLFWwindow window, int button, int action, int mods);
         GLFWmousebuttonfun, &
-        ! -- typedef void (*GLFWcursorposfun)(GLFWwindow window, double xpos, double ypos);
+        ! -- void (*GLFWcursorposfun)(GLFWwindow window, double xpos, double ypos);
         GLFWcursorposfun, &
-        ! -- typedef void (*GLFWcursorenterfun)(GLFWwindow window, int entered);
+        ! -- void (*GLFWcursorenterfun)(GLFWwindow window, int entered);
         GLFWcursorenterfun, &
-        ! -- typedef void (*GLFWscrollfun)(GLFWwindow window, double xoffset, double yoffset);
+        ! -- void (*GLFWscrollfun)(GLFWwindow window, double xoffset, double yoffset);
         GLFWscrollfun, &
-        ! -- typedef void (*GLFWkeyfun)(GLFWwindow window, int key, int scancode, int action, int mods);
+        ! -- void (*GLFWkeyfun)(GLFWwindow window, int key, int scancode, int action, int mods);
         GLFWkeyfun, &
-        ! -- typedef void (*GLFWcharfun)(GLFWwindow window, unsigned int codepoint);
+        ! -- void (*GLFWcharfun)(GLFWwindow window, unsigned int codepoint);
         GLFWcharfun, &
-        ! -- typedef void (*GLFWcharmodsfun)(GLFWwindow window, unsigned int codepoint, int mods);
+        ! -- void (*GLFWcharmodsfun)(GLFWwindow window, unsigned int codepoint, int mods);
         GLFWcharmodsfun, &
-        ! -- typedef void (*GLFWdropfun)(GLFWwindow window, int path_count, const char* paths[]);
+        ! -- void (*GLFWdropfun)(GLFWwindow window, int path_count, const char* paths[]);
         GLFWdropfun, &
-        ! -- typedef void (*GLFWmonitorfun)(GLFWmonitor IN monitor, int IN description)
+        ! -- void (*GLFWmonitorfun)(GLFWmonitor monitor, int event)
         GLFWmonitorfun, &
-        ! -- typedef void (*GLFWjoystickfun)(int IN jid, int IN event)
+        ! -- void (*GLFWjoystickfun)(int jid, int event)
         GLFWjoystickfun
 
     type, bind(C), public :: GLFWvidmode
@@ -167,8 +178,9 @@ module glf90w
     end type GLFWimage
 
     type, bind(C), public :: GLFWgamepadstate
-        character(kind=c_char), dimension(15) :: buttons ! NOTE Not sure if integer(c_signed_char) would be better
-        real(kind=c_float),     dimension(6)  :: axes
+        ! unsigned char in C. Values are only GLFW_PRESS/GLFW_RELEASE
+        integer(kind=c_signed_char), dimension(15) :: buttons
+        real(kind=c_float),          dimension(6)  :: axes
     end type GLFWgamepadstate
 
     type, public :: GLFWallocator
@@ -376,7 +388,7 @@ module glf90w
 
 
     public :: &
-        ! -- void glfwInit(ierr)
+        ! -- void glfwInit(int OPTIONAL OUT ierr)
         glfwInit, &
         ! -- void glfwTerminate()
         glfwTerminate, &
@@ -394,7 +406,8 @@ module glf90w
         glfwGetVersionString, &
         ! -- int glfwGetError(char OPTIONAL POINTER OUT description) result(error_code)
         glfwGetError, &
-        ! -- GLFWerrorfun POINTER glfwSetErrorCallback(GLFWerrorfun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetErrorCallback(GLFWerrorfun OPTIONAL IN callback,
+        !                              GLFWerrorfun POINTER OPTIONAL OUT prev_callback)
         glfwSetErrorCallback, &
         ! -- int glfwGetPlatform() result(platform)
         glfwGetPlatform, &
@@ -407,13 +420,13 @@ module glf90w
         ! -- void glfwGetMonitorPos(GLFWmonitor IN monitor, int OPTIONAL OUT x, int OPTIONAL OUT y)
         glfwGetMonitorPos, &
         ! -- void glfwGetMonitorWorkarea(GLFWmonitor IN monitor, int OPTIONAL OUT x, int OPTIONAL OUT y,
-        !                                                            int OPTIONAL OUT w, int OPTIONAL OUT h)
+        !                                int OPTIONAL OUT w, int OPTIONAL OUT h)
         glfwGetMonitorWorkarea, &
         ! -- void glfwGetMonitorPhysicalSize(GLFWmonitor IN monitor, int OPTIONAL OUT widthMM,
-        !                                                                int OPTIONAL OUT heightMM)
+        !                                    int OPTIONAL OUT heightMM)
         glfwGetMonitorPhysicalSize, &
         ! -- void glfwGetMonitorContentScale(GLFWmonitor IN monitor, float OPTIONAL OUT xscale,
-        !                                                                float OPTIONAL OUT yscale)
+        !                                    float OPTIONAL OUT yscale)
         glfwGetMonitorContentScale, &
         ! -- char POINTER glfwGetMonitorName(GLFWmonitor IN monitor) result(name)
         glfwGetMonitorName, &
@@ -421,7 +434,8 @@ module glf90w
         glfwSetMonitorUserPointer, &
         ! -- type(c_ptr) glfwGetMonitorUserPointer(GLFWmonitor IN monitor) result(user_pointer)
         glfwGetMonitorUserPointer, &
-        ! -- GLFWmonitorfun POINTER glfwSetMonitorCallback(GLFWmonitorfun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetMonitorCallback(GLFWmonitorfun OPTIONAL IN callback,
+        !                                GLFWmonitorfun POINTER OPTIONAL OUT prev_callback)
         glfwSetMonitorCallback, &
         ! -- GLFWvidmode(:) POINTER glfwGetVideoModes(GLFWmonitor IN monitor) result(vidmodes)
         glfwGetVideoModes, &
@@ -440,7 +454,7 @@ module glf90w
         ! -- void glfwWindowHintString(int IN hint, char IN value)
         glfwWindowHintString, &
         ! -- GLFWwindow glfwCreateWindow(int IN width, int IN height, char IN title,
-        !                                    GLFWmonitor OPTIONAL IN monitor, GLFWwindow OPTIONAL IN share) result(window)
+        !                                GLFWmonitor OPTIONAL IN monitor, GLFWwindow OPTIONAL IN share) result(window)
         glfwCreateWindow, &
         ! -- void glfwDestroyWindow(GLFWwindow IN window)
         glfwDestroyWindow, &
@@ -452,7 +466,7 @@ module glf90w
         glfwGetWindowTitle, &
         ! -- void glfwSetWindowTitle(GLFWwindow IN window, char IN title)
         glfwSetWindowTitle, &
-        ! -- void glfwSetWindowIcon(GLFWwindow IN window, GLFWimage(:) IN images)
+        ! -- void glfwSetWindowIcon(GLFWwindow IN window, GLFWimage(:) OPTIONAL IN images)
         glfwSetWindowIcon, &
         ! -- void glfwGetWindowPos(GLFWwindow IN window, int OPTIONAL OUT x, int OPTIONAL OUT y)
         glfwGetWindowPos, &
@@ -461,7 +475,7 @@ module glf90w
         ! -- void glfwGetWindowSize(GLFWwindow IN window, int OPTIONAL OUT width, int OPTIONAL OUT height)
         glfwGetWindowSize, &
         ! -- void glfwSetWindowSizeLimits(GLFWwindow IN window, int IN minwidth, int IN minheight,
-        !                                                           int IN maxwidth, int IN maxheight)
+        !                                 int IN maxwidth, int IN maxheight)
         glfwSetWindowSizeLimits, &
         ! -- void glfwSetWindowAspectRatio(GLFWwindow IN window, int IN numer, int IN denom)
         glfwSetWindowAspectRatio, &
@@ -470,9 +484,9 @@ module glf90w
         ! -- void glfwGetFramebufferSize(GLFWwindow IN window, int OPTIONAL OUT width, int OPTIONAL OUT height)
         glfwGetFramebufferSize, &
         ! -- void glfwGetWindowFrameSize(GLFWwindow IN window, int OPTIONAL OUT left, int OPTIONAL OUT top,
-        !                                                          int OPTIONAL OUT right, int OPTIONAL OUT bottom)
+        !                                int OPTIONAL OUT right, int OPTIONAL OUT bottom)
         glfwGetWindowFrameSize, &
-        ! -- void glfwGetWindowContentScale(GLFWwindow IN window, int OPTIONAL OUT xscale, int OPTIONAL OUT yscale)
+        ! -- void glfwGetWindowContentScale(GLFWwindow IN window, float OPTIONAL OUT xscale, float OPTIONAL OUT yscale)
         glfwGetWindowContentScale, &
         ! -- float glfwGetWindowOpacity(GLFWwindow IN window) result(opacity)
         glfwGetWindowOpacity, &
@@ -505,32 +519,32 @@ module glf90w
         glfwSetWindowUserPointer, &
         ! -- void* glfwGetWindowUserPointer(GLFWwindow IN window) result(user_pointer)
         glfwGetWindowUserPointer, &
-        ! -- GLFWwindowposfun POINTER glfwSetWindowPosCallback(GLFWwindow IN window,
-        !                   GLFWwindowposfun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetWindowPosCallback(GLFWwindow IN window, GLFWwindowposfun OPTIONAL IN callback,
+        !                                  GLFWwindowposfun POINTER OPTIONAL OUT prev_callback)
         glfwSetWindowPosCallback, &
-        ! -- GLFWwindowsizefun POINTER glfwSetWindowSizeCallback(GLFWwindow IN window, 
-        !                    GLFWwindowsizefun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetWindowSizeCallback(GLFWwindow IN window, GLFWwindowsizefun OPTIONAL IN callback,
+        !                                   GLFWwindowsizefun POINTER OPTIONAL OUT prev_callback)
         glfwSetWindowSizeCallback, &
-        ! -- GLFWwindowclosefun POINTER glfwSetWindowCloseCallback(GLFWwindow IN window,
-        !                     GLFWwindowclosefun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetWindowCloseCallback(GLFWwindow IN window, GLFWwindowclosefun OPTIONAL IN callback,
+        !                                    GLFWwindowclosefun POINTER OPTIONAL OUT prev_callback)
         glfwSetWindowCloseCallback, &
-        ! -- GLFWwindowrefreshfun POINTER glfwSetWindowRefreshCallback(GLFWwindow IN window,
-        !                       GLFWwindowrefreshfun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetWindowRefreshCallback(GLFWwindow IN window, GLFWwindowrefreshfun OPTIONAL IN callback,
+        !                                      GLFWwindowrefreshfun POINTER OPTIONAL OUT prev_callback)
         glfwSetWindowRefreshCallback, &
-        ! -- GLFWwindowfocusfun POINTER glfwSetWindowFocusCallback(GLFWwindow IN window,
-        !                       GLFWwindowfocusfun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetWindowFocusCallback(GLFWwindow IN window, GLFWwindowfocusfun OPTIONAL IN callback,
+        !                                    GLFWwindowfocusfun POINTER OPTIONAL OUT prev_callback)
         glfwSetWindowFocusCallback, &
-        ! -- GLFWwindowiconifyfun POINTER glfwSetWindowIconifyCallback(GLFWwindow IN window,
-        !                       GLFWwindowiconifyfun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetWindowIconifyCallback(GLFWwindow IN window, GLFWwindowiconifyfun OPTIONAL IN callback,
+        !                                      GLFWwindowiconifyfun POINTER OPTIONAL OUT prev_callback)
         glfwSetWindowIconifyCallback, &
-        ! -- GLFWwindowmaximizefun POINTER glfwSetWindowMaximizeCallback(GLFWwindow IN window,
-        !                        GLFWwindowmaximizefun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetWindowMaximizeCallback(GLFWwindow IN window, GLFWwindowmaximizefun OPTIONAL IN callback,
+        !                                       GLFWwindowmaximizefun POINTER OPTIONAL OUT prev_callback)
         glfwSetWindowMaximizeCallback, &
-        ! -- GLFWframebuffersizefun POINTER glfwSetFramebufferSizeCallback(GLFWwindow IN window,
-        !                         GLFWframebuffersizefun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetFramebufferSizeCallback(GLFWwindow IN window, GLFWframebuffersizefun OPTIONAL IN callback,
+        !                                        GLFWframebuffersizefun POINTER OPTIONAL OUT prev_callback)
         glfwSetFramebufferSizeCallback, &
-        ! -- GLFWwindowcontentscalefun POINTER glfwSetWindowContentScaleCallback(GLFWwindow IN window,
-        !                            GLFWwindowcontentscalefun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetWindowContentScaleCallback(GLFWwindow IN window, GLFWwindowcontentscalefun OPTIONAL IN callback,
+        !                                           GLFWwindowcontentscalefun POINTER OPTIONAL OUT prev_callback)
         glfwSetWindowContentScaleCallback, &
         ! -- void glfwPollEvents()
         glfwPollEvents, &
@@ -564,41 +578,41 @@ module glf90w
         glfwCreateStandardCursor, &
         ! -- void glfwDestroyCursor(GLFWcursor IN cursor)
         glfwDestroyCursor, &
-        ! -- void glfwSetCursor(GLFWwindow IN window, GLFWcursor IN cursor)
+        ! -- void glfwSetCursor(GLFWwindow IN window, GLFWcursor OPTIONAL IN cursor)
         glfwSetCursor, &
-        ! -- GLFWkeyfun POINTER glfwSetKeyCallback(GLFWwindow IN window,
-        !                                          GLFWkeyfun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetKeyCallback(GLFWwindow IN window, GLFWkeyfun OPTIONAL IN callback,
+        !                            GLFWkeyfun POINTER OPTIONAL OUT prev_callback)
         glfwSetKeyCallback, &
-        ! -- GLFWcharfun POINTER glfwSetCharCallback(GLFWwindow IN window,
-        !                                            GLFWcharfun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetCharCallback(GLFWwindow IN window, GLFWcharfun OPTIONAL IN callback,
+        !                             GLFWcharfun POINTER OPTIONAL OUT prev_callback)
         glfwSetCharCallback, &
-        ! -- GLFWcharmodsfun POINTER glfwSetCharModsCallback(GLFWwindow IN window,
-        !                                                    GLFWcharmodsfun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetCharModsCallback(GLFWwindow IN window, GLFWcharmodsfun OPTIONAL IN callback,
+        !                                 GLFWcharmodsfun POINTER OPTIONAL OUT prev_callback)
         glfwSetCharModsCallback, &
-        ! -- GLFWmousebuttonfun POINTER glfwSetMouseButtonCallback(GLFWwindow IN window,
-        !                                                          GLFWmousebuttonfun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetMouseButtonCallback(GLFWwindow IN window, GLFWmousebuttonfun OPTIONAL IN callback,
+        !                                    GLFWmousebuttonfun POINTER OPTIONAL OUT prev_callback)
         glfwSetMouseButtonCallback, &
-        ! -- GLFWcursorposfun POINTER glfwSetCursorPosCallback(GLFWwindow IN window,
-        !                                                      GLFWcursorposfun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetCursorPosCallback(GLFWwindow IN window, GLFWcursorposfun OPTIONAL IN callback,
+        !                                  GLFWcursorposfun POINTER OPTIONAL OUT prev_callback)
         glfwSetCursorPosCallback, &
-        ! -- GLFWcursorenterfun POINTER glfwSetCursorEnterCallback(GLFWwindow IN window,
-        !                                                          GLFWcursorenterfun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetCursorEnterCallback(GLFWwindow IN window, GLFWcursorenterfun OPTIONAL IN callback,
+        !                                    GLFWcursorenterfun POINTER OPTIONAL OUT prev_callback)
         glfwSetCursorEnterCallback, &
-        ! -- GLFWscrollfun POINTER glfwSetScrollCallback(GLFWwindow IN window,
-        !                                                GLFWscrollfun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetScrollCallback(GLFWwindow IN window, GLFWscrollfun OPTIONAL IN callback,
+        !                               GLFWscrollfun POINTER OPTIONAL OUT prev_callback)
         glfwSetScrollCallback, &
-        ! -- GLFWdropfun POINTER glfwSetDropCallback(GLFWwindow IN window,
-        !                                            GLFWdropfun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetDropCallback(GLFWwindow IN window, GLFWdropfun OPTIONAL IN callback,
+        !                             GLFWdropfun POINTER OPTIONAL OUT prev_callback)
         glfwSetDropCallback, &
         ! -- logical glfwJoystickPresent(int IN jid) result(is_present)
         glfwJoystickPresent, &
-        ! -- real(:) glfwGetJoystickAxes(int IN jid) result(axes)
-        ! Note: The "count" parameter from the original function can be obtained from size(axes) instead
+        ! -- real(:) POINTER glfwGetJoystickAxes(int IN jid) result(axes)
+        ! NOTE: The "count" parameter from the original function can be obtained from size(axes) instead
         !       size(axes) = 0 if joystick is not present (axes == NULL from C side)
         glfwGetJoystickAxes, &
-        ! -- char(:) glfwGetJoystickButtons(int IN jid) result(states)
+        ! -- int8(:) POINTER glfwGetJoystickButtons(int IN jid) result(states)
         glfwGetJoystickButtons, &
-        ! -- char(:) glfwGetJoystickHats(int IN jid) result(states)
+        ! -- int8(:) POINTER glfwGetJoystickHats(int IN jid) result(states)
         glfwGetJoystickHats, &
         ! -- char POINTER glfwGetJoystickName(int IN jid) result(name)
         glfwGetJoystickName, &
@@ -610,17 +624,18 @@ module glf90w
         glfwGetJoystickUserPointer, &
         ! -- logical glfwJoystickIsGamepad(int IN jid) result(is_gamepad)
         glfwJoystickIsGamepad, &
-        ! -- GLFWjoystickfun POINTER glfwSetJoystickCallback(GLFWjoystickfun OPTIONAL IN callback) result(prev_callback)
+        ! -- void glfwSetJoystickCallback(GLFWjoystickfun OPTIONAL IN callback,
+        !                                 GLFWjoystickfun POINTER OPTIONAL OUT prev_callback)
         glfwSetJoystickCallback, &
-        ! -- logical glfwJoystickIsGamepad(char IN mappings) result(success)
+        ! -- void glfwUpdateGamepadMappings(char IN mappings, int OPTIONAL OUT ierr)
         glfwUpdateGamepadMappings, &
         ! -- char POINTER glfwGetGamepadName(int IN jid) result(name)
         glfwGetGamepadName, &
-        ! -- logical glfwGetGamepadState(int IN jid, GLFWgamepadstate OUT state) result(success)
+        ! -- void glfwGetGamepadState(int IN jid, GLFWgamepadstate OUT state, int OPTIONAL OUT ierr)
         glfwGetGamepadState, &
-        ! -- void glfwSetClipboardString(GLFWwindow IN window, char IN string)
+        ! -- void glfwSetClipboardString(GLFWwindow OPTIONAL IN window, char IN string)
         glfwSetClipboardString, &
-        ! -- char glfwSetClipboardString(GLFWwindow IN window) result(string)
+        ! -- char POINTER glfwGetClipboardString(GLFWwindow OPTIONAL IN window) result(string)
         glfwGetClipboardString, &
         ! -- double glfwGetTime() result(time)
         glfwGetTime, &
@@ -630,7 +645,7 @@ module glf90w
         glfwGetTimerValue, &
         ! -- long glfwGetTimerFrequency() result(frequency)
         glfwGetTimerFrequency, &
-        ! -- void glfwMakeContextCurrent(GLFWwindow IN window)
+        ! -- void glfwMakeContextCurrent(GLFWwindow OPTIONAL IN window)
         glfwMakeContextCurrent, &
         ! -- GLFWwindow glfwGetCurrentContext() result(window)
         glfwGetCurrentContext, &
@@ -1873,7 +1888,9 @@ module glf90w
             c_share = c_null_ptr
 
             if (present(monitor)) c_monitor = monitor%handle
-            if (present(share)) c_share = share%handle%handle
+            if (present(share)) then
+                if (associated(share%handle)) c_share = share%handle%handle
+            end if
 
             c_window = c_glfwCreateWindow(width, height, f_c_string(title), c_monitor, c_share)
             if (c_associated(c_window)) then
@@ -1881,6 +1898,8 @@ module glf90w
                 new_window = GLF90Wwindow(handle = c_window)
                 new_window%next => window_list_head
                 window_list_head => new_window
+                ! Store GLF90W's instance in the C user pointer
+                call c_glfwSetWindowUserPointer(c_window, c_loc(new_window))
 
                 window = GLFWwindow(handle = new_window)
             end if
@@ -1888,31 +1907,34 @@ module glf90w
 
         recursive subroutine glfwDestroyWindow(window)
             implicit none
-            type(GLFWwindow), intent(in) :: window
+            type(GLFWwindow), intent(inout) :: window
 
             type(GLF90Wwindow), pointer :: current, previous
-            type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
-            call c_glfwDestroyWindow(c_window)
+            if (.not. associated(window%handle)) return
 
-            current => window_list_head
+
             previous => null()
+            current => window_list_head
             do
                 if (.not. associated(current)) exit
-
-                if (associated(window%handle, current)) then
-                    if (associated(previous)) then
-                        previous%next => current%next
-                    else
-                        window_list_head => current%next
-                    end if
-                    deallocate(current)
-                    exit
-                end if
+                if (associated(window%handle, current)) exit
                 previous => current
                 current => current%next
             end do
+
+            if (associated(current)) then
+                if (associated(previous)) then
+                    previous%next => current%next
+                else
+                    window_list_head => current%next
+                end if
+
+                call c_glfwDestroyWindow(current%handle)
+                deallocate(current)
+            end if
+
+            nullify(window%handle)
         end subroutine glfwDestroyWindow
 
         recursive function glfwWindowShouldClose(window) result(closeflag)
@@ -1967,8 +1989,8 @@ module glf90w
 
         recursive subroutine glfwSetWindowIcon(window, images)
             implicit none
-            type(GLFWwindow),                                intent(in) :: window
-            type(GLFWimage), dimension(:), target, optional, intent(in) :: images
+            type(GLFWwindow),                                            intent(in) :: window
+            type(GLFWimage), dimension(:), contiguous, target, optional, intent(in) :: images
             type(c_ptr) :: c_window
 
             ! Image data is copied by GLFW so okay to c_loc the dummy argument
@@ -2227,10 +2249,7 @@ module glf90w
             type(GLFWwindow), intent(in) :: window
             type(c_ptr),      intent(in) :: user_pointer
 
-            type(c_ptr) :: c_window
-
-            c_window = window%handle%handle
-            call c_glfwSetWindowUserPointer(c_window, user_pointer)
+            window%handle%user_pointer = user_pointer
         end subroutine glfwSetWindowUserPointer
 
         recursive function glfwGetWindowUserPointer(window) result(user_pointer)
@@ -2238,10 +2257,7 @@ module glf90w
             type(GLFWwindow), intent(in) :: window
             type(c_ptr)                  :: user_pointer
 
-            type(c_ptr) :: c_window
-
-            c_window = window%handle%handle
-            user_pointer = c_glfwGetWindowUserPointer(c_window)
+            user_pointer = window%handle%user_pointer
         end function glfwGetWindowUserPointer
 
         recursive subroutine glfwSetWindowPosCallback(window, callback, prev_callback)
@@ -2744,8 +2760,8 @@ module glf90w
 
         recursive function glfwGetJoystickButtons(jid) result(states)
             implicit none
-            integer(kind=c_int), intent(in)               :: jid
-            character(kind=c_char), dimension(:), pointer :: states
+            integer(kind=c_int), intent(in)                    :: jid
+            integer(kind=c_signed_char), dimension(:), pointer :: states
 
             integer(kind=c_int) :: count
             type(c_ptr) :: c_states
@@ -2760,8 +2776,8 @@ module glf90w
 
         recursive function glfwGetJoystickHats(jid) result(states)
             implicit none
-            integer(kind=c_int), intent(in)               :: jid
-            character(kind=c_char), dimension(:), pointer :: states
+            integer(kind=c_int), intent(in)                    :: jid
+            integer(kind=c_signed_char), dimension(:), pointer :: states
 
             integer(kind=c_int) :: count
             type(c_ptr) :: c_states
@@ -2867,16 +2883,17 @@ module glf90w
             if (present(ierr)) ierr = merge(1, 0, success == GLFW_FALSE)
         end subroutine glfwGetGamepadState
 
-        recursive subroutine glfwSetClipboardString(window, string)
+        recursive subroutine glfwSetClipboardString(window, string, asis)
             implicit none
             type(GLFWwindow), optional,    intent(in) :: window
             character(len=*, kind=c_char), intent(in) :: string
+            logical, optional,             intent(in) :: asis
 
             type(c_ptr) :: c_window
             c_window = c_null_ptr
 
             if (present(window)) c_window = window%handle%handle
-            call c_glfwSetClipboardString(c_window, f_c_string(string))
+            call c_glfwSetClipboardString(c_window, f_c_string(string, asis=asis))
         end subroutine glfwSetClipboardString
 
         recursive function glfwGetClipboardString(window) result(string)
@@ -3047,12 +3064,7 @@ module glf90w
             character(len=:, kind=c_char), pointer :: f_desc
             f_error_code = error_code
 
-            if (c_associated(desc_ptr)) then
-                call c_f_strpointer(desc_ptr, f_desc, c_strlen(desc_ptr))
-            else
-                nullify(f_desc)
-            end if
-
+            call c_f_strpointer(desc_ptr, f_desc, c_strlen(desc_ptr))
             call glf90wErrorCallback(f_error_code, f_desc)
         end subroutine glf90wErrorWrapper
 
@@ -3066,7 +3078,7 @@ module glf90w
             f_x = x
             f_y = y
 
-            window => find_window(c_window)
+            window => callback_window(c_window)
             call window%pos(GLFWwindow(handle = window), f_x, f_y)
         end subroutine glf90wWindowPosWrapper
 
@@ -3080,7 +3092,7 @@ module glf90w
             f_width = width
             f_height = height
 
-            window => find_window(c_window)
+            window => callback_window(c_window)
             call window%size(GLFWwindow(handle = window), f_width, f_height)
         end subroutine glf90wWindowSizeWrapper
 
@@ -3090,7 +3102,7 @@ module glf90w
 
             type(GLF90Wwindow), pointer :: window
 
-            window => find_window(c_window)
+            window => callback_window(c_window)
             call window%close(GLFWwindow(handle = window))
         end subroutine glf90wWindowCloseWrapper
 
@@ -3100,7 +3112,7 @@ module glf90w
 
             type(GLF90Wwindow), pointer :: window
 
-            window => find_window(c_window)
+            window => callback_window(c_window)
             call window%refresh(GLFWwindow(handle = window))
         end subroutine glf90wWindowRefreshWrapper
 
@@ -3111,7 +3123,7 @@ module glf90w
 
             type(GLF90Wwindow), pointer :: window
 
-            window => find_window(c_window)
+            window => callback_window(c_window)
             call window%focus(GLFWwindow(handle = window), merge(.false., .true., focused == GLFW_FALSE))
         end subroutine glf90wWindowFocusWrapper
 
@@ -3122,7 +3134,7 @@ module glf90w
 
             type(GLF90Wwindow), pointer :: window
 
-            window => find_window(c_window)
+            window => callback_window(c_window)
             call window%iconify(GLFWwindow(handle = window), merge(.false., .true., iconified == GLFW_FALSE))
         end subroutine glf90wWindowIconifyWrapper
 
@@ -3133,7 +3145,7 @@ module glf90w
 
             type(GLF90Wwindow), pointer :: window
 
-            window => find_window(c_window)
+            window => callback_window(c_window)
             call window%maximize(GLFWwindow(handle = window), merge(.false., .true., maximized == GLFW_FALSE))
         end subroutine glf90wWindowMaximizeWrapper
 
@@ -3147,7 +3159,7 @@ module glf90w
             f_width = width
             f_height = height
 
-            window => find_window(c_window)
+            window => callback_window(c_window)
             call window%framebuffer_size(GLFWwindow(handle = window), f_width, f_height)
         end subroutine glf90wFramebufferSizeWrapper
 
@@ -3161,7 +3173,7 @@ module glf90w
             f_xscale = xscale
             f_yscale = yscale
 
-            window => find_window(c_window)
+            window => callback_window(c_window)
             call window%content_scale(GLFWwindow(handle = window), f_xscale, f_yscale)
         end subroutine glf90wWindowContentScaleWrapper
 
@@ -3176,7 +3188,7 @@ module glf90w
             f_action = action
             f_mods = mods
 
-            window => find_window(c_window)
+            window => callback_window(c_window)
             call window%mouse(GLFWwindow(handle = window), f_button, f_action, f_mods)
         end subroutine glf90wMouseButtonWrapper
 
@@ -3190,7 +3202,7 @@ module glf90w
             f_x = x
             f_y = y
 
-            window => find_window(c_window)
+            window => callback_window(c_window)
             call window%cursor_pos(GLFWwindow(handle = window), f_x, f_y)
         end subroutine glf90wCursorPosWrapper
 
@@ -3201,7 +3213,7 @@ module glf90w
 
             type(GLF90Wwindow), pointer :: window
 
-            window => find_window(c_window)
+            window => callback_window(c_window)
             call window%cursor_enter(GLFWwindow(handle = window), merge(.false., .true., entered == GLFW_FALSE))
         end subroutine glf90wCursorEnterWrapper 
 
@@ -3215,7 +3227,7 @@ module glf90w
             f_xoffset = xoffset
             f_yoffset = yoffset
 
-            window => find_window(c_window)
+            window => callback_window(c_window)
             call window%scroll(GLFWwindow(handle = window), f_xoffset, f_yoffset)
         end subroutine glf90wScrollWrapper
 
@@ -3231,7 +3243,7 @@ module glf90w
             f_action = action
             f_mods = mods
 
-            window => find_window(c_window)
+            window => callback_window(c_window)
             call window%key(GLFWwindow(handle = window), f_key, f_scancode, f_action, f_mods)
         end subroutine glf90wKeyWrapper
 
@@ -3244,7 +3256,7 @@ module glf90w
             integer(kind=c_int) :: f_codepoint
             f_codepoint = codepoint
 
-            window => find_window(c_window)
+            window => callback_window(c_window)
             call window%char(GLFWwindow(handle = window), f_codepoint)
         end subroutine glf90wCharWrapper
 
@@ -3258,7 +3270,7 @@ module glf90w
             f_codepoint = codepoint
             f_mods = mods
 
-            window => find_window(c_window)
+            window => callback_window(c_window)
             call window%mods(GLFWwindow(handle = window), f_codepoint, f_mods)
         end subroutine glf90wCharModsWrapper
 
@@ -3285,7 +3297,7 @@ module glf90w
                 path_array(i) = ptr
             end do
 
-            window => find_window(c_window)
+            window => callback_window(c_window)
             call window%drop(GLFWwindow(handle = window), path_array)
         end subroutine glf90wDropWrapper
 
@@ -3313,6 +3325,17 @@ module glf90w
         end subroutine glf90wJoystickWrapper
 
 
+        ! Retrieves the GLF90Wwindow instance of a window that was created with GLF90W.
+        recursive function callback_window(c_window) result(window)
+            implicit none
+            type(c_ptr), intent(in) :: c_window
+            type(GLF90Wwindow), pointer :: window
+
+            call c_f_pointer(c_glfwGetWindowUserPointer(c_window), window)
+        end function callback_window
+
+        ! Searches the window list for a C handle.
+        ! Safe if a handle was not created by GLF90W.
         recursive function find_window(c_window) result(glf90w_window)
             implicit none
             type(c_ptr), intent(in) :: c_window
@@ -3369,7 +3392,6 @@ module glf90w
 
         ! ----------------------------------------------------------------------
         ! GLF90W C-interoperability procedures
-        ! TODO: Clashes with Fortran 2023
         ! ----------------------------------------------------------------------
 
 #ifndef GLF90W_USE_INTRINSIC_F_C_STRING

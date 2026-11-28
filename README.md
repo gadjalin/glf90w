@@ -17,12 +17,12 @@ have to worry about using the `iso_c_binding` module.
 Only [custom allocator callbacks](https://www.glfw.org/docs/latest/intro_guide.html#init_allocator)
 and user-pointer-related functions (`glfwSet*UserPointer` and
 `glfwGet*UserPointer`) still require the user to provide or handle `type(c_ptr)` inputs.
-This is because custom allocators should probably be written in C in any way,
+This is because custom allocators should probably be written in C anyway,
 and user pointers are meant to give the user as much freedom as possible, which
 is harder to achieve in Fortran due to its more limiting type system.
 
 I started this project initially as a challenge to get comfortable with the Fortran language.
-I use it and maintain it on my free time and for personal projects, and I have
+I use it and maintain it in my free time and for personal projects, and I have
 not fully tested the port.
 Consequently, if you have any request, suggestion for improvements, or if you found something that does not behave as expected, you are
 invited to open a [github issue](https://github.com/gadjalin/glf90w/issues) or a [pull request](https://github.com/gadjalin/glf90w/pulls).
@@ -97,22 +97,31 @@ TARGET_LINK_LIBRARIES(... glf90w ...)
 The Fortran 2023 standard introduced two new intrinsic routines to the
 `iso_c_binding` module to deal with C-interoperability. Those are `f_c_string`
 and `c_f_strpointer`, used to convert Fortran strings to C, null-terminated
-strings, and back from a C `char const*` to a Fortran `character` scalar, repectively.
+strings, and back from a C `char const*` to a Fortran `character` scalar, respectively.
 
-GLF90W implements its own, purpotedly standard-compliant, versions of these functions for backward compatibility
-with older standards, but can be deactivated in case the user wishes to use the
+GLF90W implements its own, purportedly standard-compliant, versions of these functions for backward compatibility
+with older standards, but these can be deactivated in case the user wishes to use the
 intrinsic ones instead.
 Because some compilers do not yet fully support this standard, the two routines
-can be deactivated seperately using preprocessor macros.
+can be deactivated separately using CMake options (both `OFF` by default):
 
- - Define `GLF90W_USE_INTRINSIC_F_C_STRING` to deactivate the custom `f_c_string`
-implementation (and rely on the intrinsic).
- - Define `GLF90W_USE_INTRINSIC_C_F_STRPOINTER` to deactivate the custom `f_c_string`
-implementation (and rely on the intrinsic).
+ - `GLF90W_USE_INTRINSIC_F_C_STRING` deactivates the custom `f_c_string`
+implementation (and relies on the intrinsic).
+ - `GLF90W_USE_INTRINSIC_C_F_STRPOINTER` deactivates the custom `c_f_strpointer`
+implementation (and relies on the intrinsic).
 
-This can be done using CMake by adding these options to the command line:
-
-`-DGLF90W_USE_INTRINSIC_F_C_STRING` and `-DGLF90W_USE_INTRINSIC_C_F_STRPOINTER`
+For example:
+```
+cmake -DGLF90W_USE_INTRINSIC_F_C_STRING=ON -DGLF90W_USE_INTRINSIC_C_F_STRPOINTER=ON -B bin
+```
+Enabling either option compiles GLF90W against the Fortran 2023 standard
+(`-std=f2023` with gfortran, which therefore requires a compiler that supports it),
+instead of the Fortran 2018 standard used by default.
+CMake checks at configure time that the compiler actually provides the requested
+intrinsics and stops with an error otherwise (for instance, gfortran 16 provides
+`f_c_string` but not yet `c_f_strpointer`).
+When building without CMake, define the preprocessor macros of the same name instead
+(e.g. `-DGLF90W_USE_INTRINSIC_F_C_STRING`).
 
 ## Usage
 
@@ -157,7 +166,7 @@ end if
 The catch is that the `GLFWwindow` type still acts as an opaque type and can be
 tested with the Fortran pointer semantic, reproducing the C logic, but is not declared using
 the `pointer` attribute. This can be confusing, however, it also simplifies
-the syntax and makes it more natural (removing the pointer assignement `=>`).
+the syntax and makes it more natural (removing the pointer assignment `=>`).
 
 Under the hood, opaque types such as `GLFWmonitor` contain a `type(c_ptr)`
 component that is the actual C `GLFWmonitor*` handle, which can be accessed
@@ -166,9 +175,16 @@ Note that the `GLFWwindow` type is slightly more complicated as all created wind
 be tracked for their associated callbacks, and the `type(c_ptr)` handle can be
 accessed using `window % handle % handle` instead.
 
+In programs mixing Fortran and C code, a window created with the GLF90W
+`glfwCreateWindow` belongs to GLF90W: the C handle can be used freely from C,
+but C code must not set the callbacks or user pointer for this window.
+GLF90W uses GLFW's window user pointer internally to
+find the Fortran callbacks of each window, and the Fortran `glfwSetWindowUserPointer`
+and `glfwGetWindowUserPointer` store the user pointer separately.
+
 ### Logicals
 
-The C language does not have a `bool` type as in C++, and use integers instead.
+The C language does not have a `bool` type as in C++, and uses integers instead.
 But Fortran has a much appreciated `logical` type.
 As a consequence, there are a couple of GLFW functions that return or take
 variables meant to be treated as booleans using the `GLFW_FALSE` and
@@ -176,7 +192,7 @@ variables meant to be treated as booleans using the `GLFW_FALSE` and
 GLF90W makes use of the `logical` type instead, so that functions like
 `glfwWindowShouldClose` can naturally be included in `if` statements.
 
-This is not true for every function that return GLFW_FALSE/TRUE to indicate
+This is not true for every function that returns GLFW_FALSE/TRUE to indicate
 success or failure.
 Functions where such a return value *could* be ignored instead use the
 "Fortranic" `ierr` optional argument.
@@ -252,6 +268,28 @@ axes = glfwGetJoystickAxes(jid)
 in either case, a `count` argument is not necessary as it can be obtained by
 doing `size(axes)` instead.
 
+The button and hat states returned by `glfwGetJoystickButtons` and
+`glfwGetJoystickHats`, as well as the `buttons` component of
+`GLFWgamepadstate`, are `unsigned char` in C, which roughly
+becomes `integer(kind=c_signed_char)` in Fortran.
+This way, they can be compared directly with the GLFW constants:
+```fortran
+integer(kind=c_signed_char), dimension(:), pointer :: buttons
+buttons => glfwGetJoystickButtons(jid)
+if (buttons(1) == GLFW_PRESS) then
+    ! ...
+end if
+```
+However, bit manipulation require both arguments to be of the same kind,
+and a conversion is required:
+```fortran
+integer(kind=c_signed_char), dimension(:), pointer :: hats
+hats => glfwGetJoystickHats(jid)
+if (iand(int(hats(1), kind=c_int), GLFW_HAT_UP) /= 0) then
+    ! ...
+end if
+```
+
 ### Strings
 
 Again, C strings work very differently from the Fortran `character` type.
@@ -294,7 +332,7 @@ GLFW provides the user with callback facilities to handle events such as
 internal errors, keyboard interactions or context changes. The user-provided callback 
 routines must match a certain signature for this to work.
 
-GLF90W introduces callback wrappers to handle the C-interopability with GLFW,
+GLF90W introduces callback wrappers to handle the C-interoperability with GLFW,
 such as string conversions and the pass-by-value-pass-by-reference extravaganza.
 This way, the user may provide plain Fortran callback routines and not have to
 worry about the fact that GLFW will call them with C standards, while still
@@ -309,7 +347,7 @@ type where this is, well, logical.
 Also note that `GLFWscrollfun` for the mouse scroll callback takes `double`s!
 
 The exact expected Fortran interfaces can be found in the [glf90w.F90](src/glf90w.F90)
-file around line 550.
+file, in the "GLF90W API abstract interfaces" section.
 
 This is an example of setting a callback for the mouse scroll event
 ```fortran
@@ -358,7 +396,7 @@ In C, this pointer is the return value and can easily be ignored.
 In Fortran, `function`s cannot be `call`ed (in principle),
 and that would make it cumbersome to have to perform an assignment each time a
 callback is set.
-To palliate this, the `glfwSet*Callback` family of rountines are defined as
+To palliate this, the `glfwSet*Callback` family of routines are defined as
 `subroutine`s and take an additional, optional, intent(out) argument that will
 be filled with a pointer to the previous callback if present.
 
@@ -377,6 +415,21 @@ recursive subroutine on_window_size(window, width, height)
 
     if (width < 200) call glfwSetWindowSize(window, 200, height) ! re-enters on_window_size
 end subroutine on_window_size
+```
+
+GLF90W keeps a procedure pointer to each callback routine until it is replaced or reset,
+so the routine must remain valid for as long as it is set. Callbacks should therefore be
+module procedures, external procedures, or internal procedures of the main program.
+An internal procedure of a subroutine or function becomes invalid as soon as the host returns:
+```fortran
+subroutine foo(window)
+    type(GLFWwindow), intent(in) :: window
+    call glfwSetKeyCallback(window, on_key) ! Wrong: on_key is invalid once foo returns
+contains
+    subroutine on_key(window, key, scancode, action, mods)
+        ...
+    end subroutine on_key
+end subroutine foo
 ```
 
 Some example codes show how callbacks can be used:
