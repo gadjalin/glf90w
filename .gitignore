@@ -2,6 +2,7 @@
 
 .git/
 .cache/
+__pycache__/
 
 # Projects
 

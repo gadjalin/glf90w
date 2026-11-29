@@ -300,8 +300,8 @@ program events
 
         subroutine drop_callback(window, paths)
             implicit none
-            type(GLFWwindow),                        intent(in) :: window
-            character(len=:), dimension(:), pointer, intent(in) :: paths
+            type(GLFWwindow),               intent(in) :: window
+            character(len=*), dimension(:), intent(in) :: paths
 
             integer :: i
 

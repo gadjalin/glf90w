@@ -6,7 +6,7 @@
 
 ## Introduction
 
-GLF90W provides complete Fortran bindings for the [GLFW](https://www.glfw.org) C library version 3.4.
+GLF90W provides complete Fortran bindings for the [GLFW](https://www.glfw.org) C library version 3.4+.
 
 It is made so that users already accustomed to the C library can
 straightforwardly start writing equivalent Fortran code using the binding, with
@@ -42,6 +42,7 @@ Table of Contents
       * [Logicals](#logicals)
       * [Pointer arguments](#pointer-arguments)
       * [Arrays](#arrays)
+      * [Images and gamma ramps](#images-and-gamma-ramps)
       * [Strings](#strings)
       * [Callbacks](#callbacks)
    * [Contact](#contact)
@@ -85,12 +86,33 @@ By default, `BUILD_SHARED_LIBS` is `OFF` and `CMAKE_BUILD_TYPE` is `Release` (fu
 On Windows, the exact process may vary depending on your environment. You may
 use tools like Visual Studio Code, MinGW, and others, such as CMake GUI.
 
+The example programs in the [examples](examples) directory are built along with
+GLF90W when it is the top-level CMake project, and can be found in `bin/examples`.
+This is controlled by the `GLF90W_BUILD_EXAMPLES` option, which can be set to `OFF` to skip them
+(it is `OFF` by default when GLF90W is included in another project).
+
 Finally, you may include GLF90W as a build step in your own projects' CMake scripts by adding it as a subdirectory:
 ```
 ADD_SUBDIRECTORY(path_to_glf90w)
 ...
-TARGET_LINK_LIBRARIES(... glf90w ...)
+TARGET_LINK_LIBRARIES(... glf90w::glf90w ...)
 ```
+
+Alternatively, GLF90W can be installed together with GLFW, e.g.
+```
+cmake -DCMAKE_INSTALL_PREFIX=path_to_install -B bin
+cmake --build bin
+cmake --install bin
+```
+This installs the libraries, the `glf90w.mod` module file (in `include/glf90w`), and
+CMake package files. Other projects can then use it with:
+```
+FIND_PACKAGE(glf90w REQUIRED)
+...
+TARGET_LINK_LIBRARIES(... glf90w::glf90w ...)
+```
+and `-DCMAKE_PREFIX_PATH=path_to_install` if GLF90W was not installed in a standard location.
+Installation can be disabled with the `GLF90W_INSTALL` option (and `GLFW_INSTALL` for GLFW).
 
 ### Fortran 2023 compatibility
 
@@ -167,6 +189,14 @@ The catch is that the `GLFWwindow` type still acts as an opaque type and can be
 tested with the Fortran pointer semantic, reproducing the C logic, but is not declared using
 the `pointer` attribute. This can be confusing, however, it also simplifies
 the syntax and makes it more natural (removing the pointer assignment `=>`).
+
+Two handles of the same type can also be compared with `==` and `/=`, which
+compare the underlying C pointers, as in C:
+```fortran
+if (glfwGetWindowMonitor(window) == glfwGetPrimaryMonitor()) then
+    ! Full screen on the primary monitor
+end if
+```
 
 Under the hood, opaque types such as `GLFWmonitor` contain a `type(c_ptr)`
 component that is the actual C `GLFWmonitor*` handle, which can be accessed
@@ -294,6 +324,58 @@ if (iand(int(hats(1), kind=c_int), GLFW_HAT_UP) /= 0) then
 end if
 ```
 
+Unlike these arrays, the `buttons` and `axes` arrays of `GLFWgamepadstate` start at index 0,
+so that they can be indexed directly with the `GLFW_GAMEPAD_BUTTON_*` and `GLFW_GAMEPAD_AXIS_*` constants:
+```fortran
+type(GLFWgamepadstate) :: state
+call glfwGetGamepadState(jid, state)
+if (state%buttons(GLFW_GAMEPAD_BUTTON_A) == GLFW_PRESS) then
+    ! ...
+end if
+x = state%axes(GLFW_GAMEPAD_AXIS_LEFT_X)
+```
+
+### Images and gamma ramps
+
+The `GLFWimage` and `GLFWgammaramp` C structures hold pointers to arrays of
+`unsigned char` and `unsigned short`, which Fortran does not support (unfortunately).
+GLF90W replaces them with Fortran types holding allocatable arrays, which are
+converted to the C structures when passed to GLFW. This is fine because GLFW
+copies everything.
+
+A `GLFWimage` holds RGBA pixels with values from 0 to 255.
+Then `pixels(:, x, y)` is the pixel at `(x, y)`, starting from the top-left corner.
+Images can be created from a default `integer` array with the same shape and values from 0 to 255,
+or from a C pointer to existing RGBA data, which is copied:
+```fortran
+integer, dimension(4, 16, 16) :: rgba
+type(GLFWimage) :: image
+...
+rgba(:, x, y) = [255, 128, 0, 255] ! Opaque orange
+image = GLFWimage(rgba)
+call glfwSetWindowIcon(window, [image]) ! Several sizes may be given: [image16, image32, ...]
+cursor = glfwCreateCursor(image, 0, 0)
+...
+image = GLFWimage(width, height, c_pixels) ! Copies 4*width*height bytes from a type(c_ptr)
+```
+The pixels are stored as `integer(kind=c_signed_char)`, so Fortran may report negative numbers,
+but the bit representation is right.
+
+A `GLFWgammaramp` holds the `red`, `green` and `blue` arrays, of the same size, with values from 0 to 65535.
+`glfwGetGammaRamp` returns a copy of the current ramp, with unallocated arrays if GLFW
+returns `NULL`:
+```fortran
+type(GLFWgammaramp) :: ramp
+...
+ramp = glfwGetGammaRamp(monitor)
+if (allocated(ramp%red)) then
+    ramp%red = 65535 - ramp%red ! Invert the red channel
+    call glfwSetGammaRamp(monitor, ramp)
+end if
+...
+ramp = GLFWgammaramp(red = r, green = g, blue = b) ! Or build one from integer arrays
+```
+
 ### Strings
 
 Again, C strings work very differently from the Fortran `character` type.
@@ -377,19 +459,10 @@ program
 end program
 ```
 
-One less straightforward routine is the `GLFWdropfun` callback, which is called when file paths are drag-and-dropped over the window.
-In C, this function expects a `char const*[]` (an array of strings).
-The corresponding Fortran signature for this callback acts in a slightly more subtle way:
-```fortran
-subroutine drop(window, paths)
-    implicit none
-    type(GLFWwindow), intent(in) :: window
-    character(len=:), dimension(:), pointer, intent(in) :: paths
-end subroutine drop
-```
-It takes a pointer to an allocated character array actual argument.
-Note that the `path_count` argument found in the C signature has disappeared as
-well, as it is implicitly passed in Fortran and can be retrieved using `size(paths)`.
+Also note that the `GLFWdropfun` callback takes an array of assumed-length
+strings as input, and does not take a `path_count` argument as this is
+implicitly given by a call to `size(paths)`.
+The paths are copied into this input array, which is only valid during the call.
 Then, all character strings in the array have the same length, given by `len(paths)`, due to Fortran
 limitations, and correspond to the length of the longest string found in the
 array. So remember to `trim` when manipulating these strings.

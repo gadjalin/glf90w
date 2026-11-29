@@ -1,6 +1,6 @@
 !! ------------------
 !!
-!! GLF90W (for GLFW 3.4) - https://github.com/gadjalin/glf90w
+!! GLF90W (for GLFW 3.4+) - https://github.com/gadjalin/glf90w
 !! Fortran 2018+ bindings for GLFW
 !!
 !! ------------------
@@ -131,9 +131,10 @@ module glf90w
     end type GLFWvidmode
 
     type, bind(C), public :: GLFWgamepadstate
+        ! Indexed from 0 to match the GLFW_GAMEPAD_BUTTON_* and GLFW_GAMEPAD_AXIS_* constants
         ! unsigned char in C. Values are only GLFW_PRESS/GLFW_RELEASE
-        integer(kind=c_signed_char), dimension(15) :: buttons
-        real(kind=c_float),          dimension(6)  :: axes
+        integer(kind=c_signed_char), dimension(0:GLFW_GAMEPAD_BUTTON_LAST) :: buttons
+        real(kind=c_float),          dimension(0:GLFW_GAMEPAD_AXIS_LAST)   :: axes
     end type GLFWgamepadstate
 
     type, public :: GLFWallocator
@@ -147,6 +148,17 @@ module glf90w
         module procedure glf90wImageFromArray
         module procedure glf90wImageFromPtr
     end interface GLFWimage
+
+    ! Compare the C handles, like C pointers (two empty handles are equal)
+    interface operator(==)
+        module procedure monitor_equal, window_equal, cursor_equal
+    end interface operator(==)
+
+    interface operator(/=)
+        module procedure monitor_not_equal, window_not_equal, cursor_not_equal
+    end interface operator(/=)
+
+    public :: operator(==), operator(/=)
 
     public :: &
         ! -- void* (*GLFWallocatefun)(size_t size, void* user)
@@ -350,8 +362,8 @@ module glf90w
         subroutine GLFWdropfun(window, paths)
             import
             implicit none
-            type(GLFWwindow),                        intent(in) :: window
-            character(len=:), dimension(:), pointer, intent(in) :: paths
+            type(GLFWwindow),               intent(in) :: window
+            character(len=*), dimension(:), intent(in) :: paths
         end subroutine GLFWdropfun
 
         subroutine GLFWmonitorfun(monitor, event)
@@ -665,11 +677,13 @@ module glf90w
         glfwGetProcAddress, &
         ! -- logical glfwVulkanSupported() result(supported)
         glfwVulkanSupported, &
-        ! GLFWvkproc glfwGetInstanceProcAddress(VkInstance instance, const char* procname);
+        ! -- GLFWvkproc glfwGetInstanceProcAddress(VkInstance IN instance, char IN procname) result(procaddr)
         glfwGetInstanceProcAddress, &
-        ! int glfwGetPhysicalDevicePresentationSupport(VkInstance instance, VkPhysicalDevice device, uint32_t queuefamily);
+        ! -- logical glfwGetPhysicalDevicePresentationSupport(VkInstance IN instance, VkPhysicalDevice IN device,
+        !                                                     int32 IN queuefamily) result(supported)
         glfwGetPhysicalDevicePresentationSupport, &
-        ! VkResult glfwCreateWindowSurface(VkInstance instance, GLFWwindow* window, const VkAllocationCallbacks* allocator, VkSurfaceKHR* surface);
+        ! -- int glfwCreateWindowSurface(VkInstance IN instance, GLFWwindow IN window,
+        !                                VkAllocationCallbacks* OPTIONAL IN allocator, int64 OUT surface) result(res)
         glfwCreateWindowSurface, &
         ! -- character(:), dimension(:) glfwGetRequiredInstanceExtensions(void) result(names)
         glfwGetRequiredInstanceExtensions
@@ -1541,7 +1555,7 @@ module glf90w
             type(c_ptr),             value, intent(in) :: instance
             type(c_ptr),             value, intent(in) :: window
             type(c_ptr),             value, intent(in) :: allocator
-            type(c_ptr),             value, intent(in) :: surface
+            integer(kind=c_int64_t),        intent(out) :: surface
             integer(kind=c_int)                        :: res
         end function c_glfwCreateWindowSurface
 
@@ -3015,10 +3029,10 @@ module glf90w
         ! This asks for a whole Vulkan Fortran binding OMG
         recursive function glfwCreateWindowSurface(instance, window, allocator, surface) result(res)
             implicit none
-            type(c_ptr),           intent(in) :: instance
-            type(GLFWwindow),      intent(in) :: window
-            type(c_ptr), optional, intent(in) :: allocator
-            type(c_ptr),           intent(in) :: surface
+            type(c_ptr),                       intent(in)  :: instance
+            type(GLFWwindow),                  intent(in)  :: window
+            type(c_ptr),             optional, intent(in)  :: allocator
+            integer(kind=c_int64_t),           intent(out) :: surface
             integer(kind=c_int) :: res
 
             type(c_ptr) :: c_window
@@ -3333,7 +3347,7 @@ module glf90w
             type(c_ptr), dimension(path_count), intent(in) :: paths
 
             type(GLF90Wwindow), pointer :: window
-            character(len=:, kind=c_char), dimension(:), allocatable, target :: path_array
+            character(len=:, kind=c_char), dimension(:), allocatable :: path_array
             character(len=:, kind=c_char), pointer :: ptr
             integer(kind=c_size_t) :: max_length
             integer :: i
@@ -3440,6 +3454,75 @@ module glf90w
                 is_associated = .false.
             end if
         end function associated_window
+
+        pure function same_handle(a, b) result(same)
+            implicit none
+            type(c_ptr), intent(in) :: a, b
+            logical                 :: same
+
+            if (c_associated(a)) then
+                same = c_associated(a, b)
+            else
+                same = .not. c_associated(b)
+            end if
+        end function same_handle
+
+        pure function window_handle(window) result(handle)
+            implicit none
+            type(GLFWwindow), intent(in) :: window
+            type(c_ptr)                  :: handle
+
+            handle = c_null_ptr
+            if (associated(window%internal)) handle = window%internal%handle
+        end function window_handle
+
+        elemental function monitor_equal(a, b) result(equal)
+            implicit none
+            type(GLFWmonitor), intent(in) :: a, b
+            logical                       :: equal
+
+            equal = same_handle(a%handle, b%handle)
+        end function monitor_equal
+
+        elemental function monitor_not_equal(a, b) result(not_equal)
+            implicit none
+            type(GLFWmonitor), intent(in) :: a, b
+            logical                       :: not_equal
+
+            not_equal = .not. same_handle(a%handle, b%handle)
+        end function monitor_not_equal
+
+        elemental function window_equal(a, b) result(equal)
+            implicit none
+            type(GLFWwindow), intent(in) :: a, b
+            logical                      :: equal
+
+            equal = same_handle(window_handle(a), window_handle(b))
+        end function window_equal
+
+        elemental function window_not_equal(a, b) result(not_equal)
+            implicit none
+            type(GLFWwindow), intent(in) :: a, b
+            logical                      :: not_equal
+
+            not_equal = .not. same_handle(window_handle(a), window_handle(b))
+        end function window_not_equal
+
+        elemental function cursor_equal(a, b) result(equal)
+            implicit none
+            type(GLFWcursor), intent(in) :: a, b
+            logical                      :: equal
+
+            equal = same_handle(a%handle, b%handle)
+        end function cursor_equal
+
+        elemental function cursor_not_equal(a, b) result(not_equal)
+            implicit none
+            type(GLFWcursor), intent(in) :: a, b
+            logical                      :: not_equal
+
+            not_equal = .not. same_handle(a%handle, b%handle)
+        end function cursor_not_equal
 
 
         ! ----------------------------------------------------------------------

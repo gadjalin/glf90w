@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # ------------------
 #
-# GLF90W (for GLFW 3.4) - https://github.com/gadjalin/glf90w
+# GLF90W (for GLFW 3.4+) - https://github.com/gadjalin/glf90w
 # Fortran 2018+ bindings for GLFW
 #
 # ------------------

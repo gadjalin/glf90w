@@ -2,7 +2,7 @@ CMAKE_MINIMUM_REQUIRED(VERSION 3.20 FATAL_ERROR)
 
 # --- Project configuration
 PROJECT(GLF90W
-    VERSION 1.0.0
+    VERSION 1.1.0
     DESCRIPTION "Fortran bindings for GLFW."
     HOMEPAGE_URL https://github.com/gadjalin/glf90w.git
     LANGUAGES C Fortran
@@ -32,9 +32,12 @@ ENDIF()
 
 OPTION(BUILD_SHARED_LIBS "Build shared libraries." OFF)
 
-# Examples are built by default only when GLF90W is the top-level project (like GLFW)
+# Examples are built by default only when GLF90W is the top-level project
 STRING(COMPARE EQUAL "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}" GLF90W_STANDALONE)
 OPTION(GLF90W_BUILD_EXAMPLES "Build the GLF90W example programs" ${GLF90W_STANDALONE})
+OPTION(GLF90W_INSTALL "Generate installation target" ON)
+
+INCLUDE(GNUInstallDirs)
 
 # Fortran 2023 provides f_c_string and c_f_strpointer as iso_c_binding intrinsics.
 # GLF90W uses its own implementations unless asked to use the intrinsics.
@@ -76,8 +79,7 @@ ELSE()
 ENDIF()
 
 # --- Build GLFW library
-# Do not build the GLFW documentation (ON by default in GLFW whenever Doxygen is found).
-# Not forced, so it can still be enabled with -DGLFW_BUILD_DOCS=ON
+# Do not build the GLFW documentation
 SET(GLFW_BUILD_DOCS OFF CACHE BOOL "Build the GLFW documentation")
 ADD_SUBDIRECTORY(glfw)
 
@@ -85,7 +87,7 @@ ADD_SUBDIRECTORY(glfw)
 FIND_PACKAGE(Python3 REQUIRED COMPONENTS Interpreter)
 
 # Generated next to glf90w.F90 so that '#include "glf90w_constants.inc"' resolves
-# relative to the including file (the file is ignored by git)
+# relative to the including file
 SET(GLF90W_CONSTANTS_INC "${PROJECT_SOURCE_DIR}/src/glf90w_constants.inc")
 SET(GLF90W_GLFW_HEADER "${PROJECT_SOURCE_DIR}/glfw/include/GLFW/glfw3.h")
 
@@ -102,6 +104,7 @@ ADD_CUSTOM_COMMAND(
 
 # --- Build GLF90W Fortran bindings
 ADD_LIBRARY(glf90w)
+ADD_LIBRARY(glf90w::glf90w ALIAS glf90w)
 
 SET_TARGET_PROPERTIES(glf90w PROPERTIES
     OUTPUT_NAME glf90w
@@ -113,7 +116,11 @@ SET_TARGET_PROPERTIES(glf90w PROPERTIES
     FOLDER "GLF90W"
 )
 
-TARGET_INCLUDE_DIRECTORIES(glf90w PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/mod")
+# Fortran module file directory
+TARGET_INCLUDE_DIRECTORIES(glf90w PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/mod>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/glf90w>
+)
 TARGET_SOURCES(glf90w PRIVATE src/glf90w.F90 ${GLF90W_CONSTANTS_INC})
 
 TARGET_COMPILE_DEFINITIONS(glf90w PRIVATE
@@ -121,9 +128,48 @@ TARGET_COMPILE_DEFINITIONS(glf90w PRIVATE
     $<$<BOOL:${GLF90W_USE_INTRINSIC_C_F_STRPOINTER}>:GLF90W_USE_INTRINSIC_C_F_STRPOINTER>
 )
 
-TARGET_LINK_LIBRARIES(glf90w PRIVATE glfw)
+TARGET_LINK_LIBRARIES(glf90w PUBLIC glfw)
+
+# --- Install GLF90W
+IF(GLF90W_INSTALL)
+    INCLUDE(CMakePackageConfigHelpers)
+
+    SET(GLF90W_CONFIG_PATH "${CMAKE_INSTALL_LIBDIR}/cmake/glf90w")
+
+    INSTALL(TARGETS glf90w
+        EXPORT glf90wTargets
+        RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+        ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+        LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    )
+
+    INSTALL(DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mod/"
+        DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/glf90w"
+    )
+
+    INSTALL(EXPORT glf90wTargets
+        FILE glf90wTargets.cmake
+        NAMESPACE glf90w::
+        DESTINATION "${GLF90W_CONFIG_PATH}"
+    )
+
+    CONFIGURE_PACKAGE_CONFIG_FILE(cmake/glf90wConfig.cmake.in
+        "${CMAKE_CURRENT_BINARY_DIR}/glf90wConfig.cmake"
+        INSTALL_DESTINATION "${GLF90W_CONFIG_PATH}"
+    )
+    WRITE_BASIC_PACKAGE_VERSION_FILE("${CMAKE_CURRENT_BINARY_DIR}/glf90wConfigVersion.cmake"
+        VERSION ${GLF90W_VERSION}
+        COMPATIBILITY SameMajorVersion
+    )
+    INSTALL(FILES
+        "${CMAKE_CURRENT_BINARY_DIR}/glf90wConfig.cmake"
+        "${CMAKE_CURRENT_BINARY_DIR}/glf90wConfigVersion.cmake"
+        DESTINATION "${GLF90W_CONFIG_PATH}"
+    )
+ENDIF()
 
 # --- Build GLF90W examples
 IF(GLF90W_BUILD_EXAMPLES)
     ADD_SUBDIRECTORY(examples)
 ENDIF()
+
