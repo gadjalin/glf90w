@@ -1,7 +1,7 @@
 !! ------------------
 !!
 !! GLF90W (for GLFW 3.4) - https://github.com/gadjalin/glf90w
-!! Fortran 2008+ bindings for GLFW
+!! Fortran 2018+ bindings for GLFW
 !!
 !! ------------------
 !! glf90w.F90
@@ -40,17 +40,6 @@ module glf90w
 
     public :: associated
 
-    type, abstract :: c_opaque_ptr
-        type(c_ptr) :: handle = c_null_ptr
-    end type c_opaque_ptr
-
-    type, bind(C) :: c_GLFWallocator
-        type(c_funptr) :: allocate_fn   = c_null_funptr
-        type(c_funptr) :: reallocate_fn = c_null_funptr
-        type(c_funptr) :: deallocate_fn = c_null_funptr
-        type(c_ptr)    :: user          = c_null_ptr
-    end type c_GLFWallocator
-
     type :: GLF90Wwindow
         private
         type(c_ptr), public :: handle = c_null_ptr
@@ -87,15 +76,77 @@ module glf90w
     ! --------------------------------------------------------------------------
 
 
+    type, abstract :: c_opaque_ptr
+        type(c_ptr) :: handle = c_null_ptr
+    end type c_opaque_ptr
+
+    type, bind(C) :: c_GLFWallocator
+        type(c_funptr) :: allocate_fn   = c_null_funptr
+        type(c_funptr) :: reallocate_fn = c_null_funptr
+        type(c_funptr) :: deallocate_fn = c_null_funptr
+        type(c_ptr)    :: user          = c_null_ptr
+    end type c_GLFWallocator
+
     type, extends(c_opaque_ptr), public :: GLFWmonitor
     end type GLFWmonitor
 
     type, public :: GLFWwindow
-        type(GLF90Wwindow), pointer :: handle => null()
+        private
+        type(GLF90Wwindow), pointer :: internal => null()
     end type GLFWwindow
+
+    type, bind(C) :: c_GLFWimage
+        integer(kind=c_int) :: width  = 0
+        integer(kind=c_int) :: height = 0
+        type(c_ptr)         :: pixels = c_null_ptr
+    end type c_GLFWimage
+
+    type, bind(C) :: c_GLFWgammaramp
+        type(c_ptr)         :: red   = c_null_ptr
+        type(c_ptr)         :: green = c_null_ptr
+        type(c_ptr)         :: blue  = c_null_ptr
+        integer(kind=c_int) :: size  = 0
+    end type c_GLFWgammaramp
+
+    type, public :: GLFWgammaramp
+        ! Values in 0..65535 (unsigned short in C), all three of the same size
+        integer(kind=c_int), dimension(:), allocatable :: red, green, blue
+    end type GLFWgammaramp
+
+    type, public :: GLFWimage
+        ! Stored as (channels, width, height)
+        integer(c_signed_char), dimension(:,:,:), allocatable :: pixels
+    end type GLFWimage
 
     type, extends(c_opaque_ptr), public :: GLFWcursor
     end type GLFWcursor
+
+    type, bind(C), public :: GLFWvidmode
+        integer(kind=c_int) :: width
+        integer(kind=c_int) :: height
+        integer(kind=c_int) :: redBits
+        integer(kind=c_int) :: greenBits
+        integer(kind=c_int) :: blueBits
+        integer(kind=c_int) :: refreshRate
+    end type GLFWvidmode
+
+    type, bind(C), public :: GLFWgamepadstate
+        ! unsigned char in C. Values are only GLFW_PRESS/GLFW_RELEASE
+        integer(kind=c_signed_char), dimension(15) :: buttons
+        real(kind=c_float),          dimension(6)  :: axes
+    end type GLFWgamepadstate
+
+    type, public :: GLFWallocator
+        procedure(GLFWallocatefun),   pointer, nopass :: allocate_fn   => null()
+        procedure(GLFWreallocatefun), pointer, nopass :: reallocate_fn => null()
+        procedure(GLFWdeallocatefun), pointer, nopass :: deallocate_fn => null()
+        type(c_ptr)                                   :: user          =  c_null_ptr
+    end type GLFWallocator
+
+    interface GLFWimage
+        module procedure glf90wImageFromArray
+        module procedure glf90wImageFromPtr
+    end interface GLFWimage
 
     public :: &
         ! -- void* (*GLFWallocatefun)(size_t size, void* user)
@@ -144,51 +195,6 @@ module glf90w
         GLFWmonitorfun, &
         ! -- void (*GLFWjoystickfun)(int jid, int event)
         GLFWjoystickfun
-
-    type, bind(C), public :: GLFWvidmode
-        integer(kind=c_int) :: width
-        integer(kind=c_int) :: height
-        integer(kind=c_int) :: redBits
-        integer(kind=c_int) :: greenBits
-        integer(kind=c_int) :: blueBits
-        integer(kind=c_int) :: refreshRate
-    end type GLFWvidmode
-
-    ! TODO Those are supposed to be "unsigned short*", leaving it to the user for now...
-    !      But should make a wrapper
-    type, bind(C), public :: GLFWgammaramp
-        type(c_ptr) :: red
-        type(c_ptr) :: green
-        type(c_ptr) :: blue
-        integer(kind=c_int) :: size
-    end type GLFWgammaramp
-
-    ! TODO pixels is supposed to be "unsigned char*", maybe make a cleaner wrapper like
-    !
-    ! type, public :: GLFWimage(width, height)
-    !   integer(kind=c_int), len :: width, height
-    !   character(kind=c_char), dimension(:), pointer :: pixels
-    ! end type GLFWimage
-    !
-    ! or something
-    type, bind(C), public :: GLFWimage
-        integer(kind=c_int) :: width
-        integer(kind=c_int) :: height
-        type(c_ptr) :: pixels
-    end type GLFWimage
-
-    type, bind(C), public :: GLFWgamepadstate
-        ! unsigned char in C. Values are only GLFW_PRESS/GLFW_RELEASE
-        integer(kind=c_signed_char), dimension(15) :: buttons
-        real(kind=c_float),          dimension(6)  :: axes
-    end type GLFWgamepadstate
-
-    type, public :: GLFWallocator
-        procedure(GLFWallocatefun),   pointer, nopass :: allocate_fn   => null()
-        procedure(GLFWreallocatefun), pointer, nopass :: reallocate_fn => null()
-        procedure(GLFWdeallocatefun), pointer, nopass :: deallocate_fn => null()
-        type(c_ptr)                                   :: user          =  c_null_ptr
-    end type GLFWallocator
 
 
     ! --------------------------------------------------------------------------
@@ -396,10 +402,8 @@ module glf90w
         glfwInitHint, &
         ! -- void glfwInitAllocator(GLFWallocator IN allocator)
         glfwInitAllocator, &
-#if defined(VK_VERSION_1_0)
         ! -- void glfwInitVulkanLoader(PFN_vkGetInstanceProcAddr IN loader)
         glfwInitVulkanLoader, &
-#endif
         ! -- void glfwGetVersion(int OUT major, int OUT minor, int OUT rev)
         glfwGetVersion, &
         ! -- char POINTER glfwGetVersionString() result(str)
@@ -443,9 +447,9 @@ module glf90w
         glfwGetVideoMode, &
         ! -- void glfwSetGamma(GLFWmonitor IN monitor, real IN gamma)
         glfwSetGamma, &
-        ! -- GLFWgammaramp POINTER glfwGetGammaRamp(GLFWmonitor IN monitor) result(gammaramp)
+        ! -- GLFWgammaramp glfwGetGammaRamp(GLFWmonitor IN monitor) result(gammaramp)
         glfwGetGammaRamp, &
-        ! -- void glfwSetGammaRamp(GLFWmonitor IN monitor, GLFWgammaramp POINTER IN gammaramp)
+        ! -- void glfwSetGammaRamp(GLFWmonitor IN monitor, GLFWgammaramp IN gammaramp)
         glfwSetGammaRamp, &
         ! -- void glfwDefaultWindowHints(void)
         glfwDefaultWindowHints, &
@@ -519,6 +523,8 @@ module glf90w
         glfwSetWindowUserPointer, &
         ! -- void* glfwGetWindowUserPointer(GLFWwindow IN window) result(user_pointer)
         glfwGetWindowUserPointer, &
+        ! -- GLFWwindow* glf90wGetWindowHandle(GLFWwindow IN window) result(handle)
+        glf90wGetWindowHandle, &
         ! -- void glfwSetWindowPosCallback(GLFWwindow IN window, GLFWwindowposfun OPTIONAL IN callback,
         !                                  GLFWwindowposfun POINTER OPTIONAL OUT prev_callback)
         glfwSetWindowPosCallback, &
@@ -659,14 +665,12 @@ module glf90w
         glfwGetProcAddress, &
         ! -- logical glfwVulkanSupported() result(supported)
         glfwVulkanSupported, &
-#if defined(VK_VERSION_1_0)
         ! GLFWvkproc glfwGetInstanceProcAddress(VkInstance instance, const char* procname);
         glfwGetInstanceProcAddress, &
         ! int glfwGetPhysicalDevicePresentationSupport(VkInstance instance, VkPhysicalDevice device, uint32_t queuefamily);
         glfwGetPhysicalDevicePresentationSupport, &
         ! VkResult glfwCreateWindowSurface(VkInstance instance, GLFWwindow* window, const VkAllocationCallbacks* allocator, VkSurfaceKHR* surface);
         glfwCreateWindowSurface, &
-#endif
         ! -- character(:), dimension(:) glfwGetRequiredInstanceExtensions(void) result(names)
         glfwGetRequiredInstanceExtensions
 
@@ -699,13 +703,11 @@ module glf90w
             type(c_GLFWallocator), optional, intent(in) :: allocator
         end subroutine c_glfwInitAllocator
 
-#if defined(VK_VERSION_1_0)
-        subroutine c_glfwInitVulkanLoader(loader) bind(C, name="glfwInitVulkanLoader")
+        subroutine glfwInitVulkanLoader(loader) bind(C, name="glfwInitVulkanLoader")
             import
             implicit none
             type(c_funptr), value, intent(in) :: loader
-        end subroutine c_glfwInitVulkanLoader
-#endif
+        end subroutine glfwInitVulkanLoader
 
         subroutine glfwGetVersion(major, minor, rev) bind(C, name="glfwGetVersion")
             import
@@ -917,6 +919,7 @@ module glf90w
             implicit none
             type(c_ptr),         value, intent(in) :: window
             integer(kind=c_int), value, intent(in) :: count
+            ! const GLFWimage*, may be NULL when count is 0
             type(c_ptr),         value, intent(in) :: images
         end subroutine c_glfwSetWindowIcon
 
@@ -1246,7 +1249,7 @@ module glf90w
         function c_glfwCreateCursor(image, xhot, yhot) result(cursor) bind(C, name="glfwCreateCursor")
             import
             implicit none
-            type(c_ptr),         value, intent(in) :: image
+            type(c_GLFWimage),          intent(in) :: image
             integer(kind=c_int), value, intent(in) :: xhot, yhot
             type(c_ptr)                            :: cursor
         end function c_glfwCreateCursor
@@ -1512,7 +1515,6 @@ module glf90w
             integer(kind=c_int) :: supported
         end function c_glfwVulkanSupported
 
-#if defined(VK_VERSION_1_0)
         function c_glfwGetInstanceProcAddress(instance, procname) &
         result(procaddr) bind(C, name="glfwGetInstanceProcAddress")
             import
@@ -1542,7 +1544,6 @@ module glf90w
             type(c_ptr),             value, intent(in) :: surface
             integer(kind=c_int)                        :: res
         end function c_glfwCreateWindowSurface
-#endif
 
         function c_glfwGetRequiredInstanceExtensions(count) result(names) bind(C, name="glfwGetRequiredInstanceExtensions")
             import
@@ -1628,26 +1629,6 @@ module glf90w
                 call c_glfwInitAllocator()
             end if
         end subroutine glfwInitAllocator
-
-#if defined(VK_VERSION_1_0)
-        recursive subroutine glfwInitVulkanLoader(loader)
-            implicit none
-            ! TODO This has to be the C interface with C-string argument. 
-            ! Can I make a wrapper or have it in a way that allows
-            ! passing a fortran string instead ?
-            interface
-                function loader(instance, procname) result(procaddr)
-                    import
-                    implicit none
-                    type(c_ptr), value,                          intent(in) :: instance
-                    character(len=1, kind=c_char), dimension(*), intent(in) :: procname
-                    type(c_funptr)                                          :: procaddr
-                end function loader
-            end interface
-
-            call c_glfwInitVulkanLoader(c_funloc(loader))
-        end subroutine glfwInitVulkanLoader
-#endif
 
         recursive function glfwGetVersionString() result(string)
             implicit none
@@ -1846,24 +1827,48 @@ module glf90w
         recursive function glfwGetGammaRamp(monitor) result(gammaramp)
             implicit none
             type(GLFWmonitor), intent(in) :: monitor
-            type(GLFWgammaramp), pointer  :: gammaramp
+            type(GLFWgammaramp)           :: gammaramp
 
-            type(c_ptr) :: c_gammaramp
+            type(c_ptr)                                    :: c_ramp_ptr
+            type(c_GLFWgammaramp),                 pointer :: c_ramp
+            integer(kind=c_short), dimension(:),   pointer :: red, green, blue
 
-            c_gammaramp = c_glfwGetGammaRamp(monitor%handle)
-            if (c_associated(c_gammaramp)) then
-                call c_f_pointer(c_gammaramp, gammaramp)
-            else
-                nullify(gammaramp)
-            end if
+            c_ramp_ptr = c_glfwGetGammaRamp(monitor%handle)
+            if (.not. c_associated(c_ramp_ptr)) return
+
+            call c_f_pointer(c_ramp_ptr, c_ramp)
+            call c_f_pointer(c_ramp%red,   red,   [c_ramp%size])
+            call c_f_pointer(c_ramp%green, green, [c_ramp%size])
+            call c_f_pointer(c_ramp%blue,  blue,  [c_ramp%size])
+            gammaramp%red   = from_ushort(red)
+            gammaramp%green = from_ushort(green)
+            gammaramp%blue  = from_ushort(blue)
         end function glfwGetGammaRamp
 
         recursive subroutine glfwSetGammaRamp(monitor, gammaramp)
             implicit none
-            type(GLFWmonitor),           intent(in) :: monitor
-            type(GLFWgammaramp), target, intent(in) :: gammaramp
+            type(GLFWmonitor),   intent(in) :: monitor
+            type(GLFWgammaramp), intent(in) :: gammaramp
 
-            call c_glfwSetGammaRamp(monitor%handle, c_loc(gammaramp))
+            integer(kind=c_short), dimension(:), allocatable, target :: red, green, blue
+            type(c_GLFWgammaramp),                            target :: c_ramp
+
+            ! GLFW copies the ramps so local arrays are fine.
+            if (allocated(gammaramp%red)) then
+                red = to_ushort(gammaramp%red)
+                c_ramp%red  = c_loc(red)
+                c_ramp%size = int(size(red), kind=c_int)
+            end if
+            if (allocated(gammaramp%green)) then
+                green = to_ushort(gammaramp%green)
+                c_ramp%green = c_loc(green)
+            end if
+            if (allocated(gammaramp%blue)) then
+                blue = to_ushort(gammaramp%blue)
+                c_ramp%blue = c_loc(blue)
+            end if
+
+            call c_glfwSetGammaRamp(monitor%handle, c_loc(c_ramp))
         end subroutine glfwSetGammaRamp
 
         recursive subroutine glfwWindowHintString(hint, val)
@@ -1889,7 +1894,7 @@ module glf90w
 
             if (present(monitor)) c_monitor = monitor%handle
             if (present(share)) then
-                if (associated(share%handle)) c_share = share%handle%handle
+                if (associated(share%internal)) c_share = share%internal%handle
             end if
 
             c_window = c_glfwCreateWindow(width, height, f_c_string(title), c_monitor, c_share)
@@ -1901,7 +1906,7 @@ module glf90w
                 ! Store GLF90W's instance in the C user pointer
                 call c_glfwSetWindowUserPointer(c_window, c_loc(new_window))
 
-                window = GLFWwindow(handle = new_window)
+                window = GLFWwindow(internal = new_window)
             end if
         end function glfwCreateWindow
 
@@ -1911,14 +1916,14 @@ module glf90w
 
             type(GLF90Wwindow), pointer :: current, previous
 
-            if (.not. associated(window%handle)) return
+            if (.not. associated(window%internal)) return
 
 
             previous => null()
             current => window_list_head
             do
                 if (.not. associated(current)) exit
-                if (associated(window%handle, current)) exit
+                if (associated(window%internal, current)) exit
                 previous => current
                 current => current%next
             end do
@@ -1934,7 +1939,7 @@ module glf90w
                 deallocate(current)
             end if
 
-            nullify(window%handle)
+            nullify(window%internal)
         end subroutine glfwDestroyWindow
 
         recursive function glfwWindowShouldClose(window) result(closeflag)
@@ -1944,7 +1949,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             closeflag = merge(.false., .true., c_glfwWindowShouldClose(c_window) == GLFW_FALSE)
         end function glfwWindowShouldClose
 
@@ -1955,7 +1960,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwSetWindowShouldClose(c_window, merge(GLFW_TRUE, GLFW_FALSE, val))
         end subroutine glfwSetWindowShouldClose
 
@@ -1967,7 +1972,7 @@ module glf90w
             type(c_ptr) :: c_title
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             c_title = c_glfwGetWindowTitle(c_window)
             if (c_associated(c_title)) then
                 call c_f_strpointer(c_title, title, c_strlen(c_title))
@@ -1983,22 +1988,27 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwSetWindowTitle(c_window, f_c_string(title))
         end subroutine glfwSetWindowTitle
 
         recursive subroutine glfwSetWindowIcon(window, images)
             implicit none
-            type(GLFWwindow),                                            intent(in) :: window
-            type(GLFWimage), dimension(:), contiguous, target, optional, intent(in) :: images
-            type(c_ptr) :: c_window
+            type(GLFWwindow),                                intent(in) :: window
+            type(GLFWimage), dimension(:), target, optional, intent(in) :: images
 
-            ! Image data is copied by GLFW so okay to c_loc the dummy argument
-            c_window = window%handle%handle
+            type(c_GLFWimage), dimension(:), allocatable, target :: c_images
+            integer :: i
+
             if (present(images)) then
-                call c_glfwSetWindowIcon(c_window, size(images), c_loc(images))
+                allocate(c_images(size(images)))
+                do i = 1, size(images)
+                    c_images(i) = glf90wMakeCImage(images(i))
+                end do
+
+                call c_glfwSetWindowIcon(window%internal%handle, size(c_images), c_loc(c_images))
             else
-                call c_glfwSetWindowIcon(c_window, 0, c_null_ptr)
+                call c_glfwSetWindowIcon(window%internal%handle, 0, c_null_ptr)
             end if
         end subroutine glfwSetWindowIcon
 
@@ -2009,7 +2019,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwGetWindowPos(c_window, x, y)
         end subroutine glfwGetWindowPos
 
@@ -2020,7 +2030,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwSetWindowPos(c_window, x, y)
         end subroutine glfwSetWindowPos
 
@@ -2031,7 +2041,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwGetWindowSize(c_window, width, height)
         end subroutine glfwGetWindowSize
 
@@ -2042,7 +2052,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwSetWindowSizeLimits(c_window, minwidth, minheight, maxwidth, maxheight)
         end subroutine glfwSetWindowSizeLimits
 
@@ -2053,7 +2063,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwSetWindowAspectRatio(c_window, numer, denom)
         end subroutine glfwSetWindowAspectRatio
 
@@ -2064,7 +2074,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwSetWindowSize(c_window, width, height)
         end subroutine glfwSetWindowSize
 
@@ -2075,7 +2085,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwGetFramebufferSize(c_window, width, height)
         end subroutine glfwGetFramebufferSize
 
@@ -2086,7 +2096,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwGetWindowFrameSize(c_window, left, top, right, bottom)
         end subroutine glfwGetWindowFrameSize
 
@@ -2097,7 +2107,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwGetWindowContentScale(c_window, xscale, yscale)
         end subroutine glfwGetWindowContentScale
 
@@ -2108,7 +2118,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             opacity = c_glfwGetWindowOpacity(c_window)
         end function glfwGetWindowOpacity
 
@@ -2119,7 +2129,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwSetWindowOpacity(c_window, opacity)
         end subroutine glfwSetWindowOpacity
 
@@ -2129,7 +2139,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwIconifyWindow(c_window)
         end subroutine glfwIconifyWindow
 
@@ -2139,7 +2149,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwRestoreWindow(c_window)
         end subroutine glfwRestoreWindow
 
@@ -2149,7 +2159,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwMaximizeWindow(c_window)
         end subroutine glfwMaximizeWindow
 
@@ -2159,7 +2169,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwShowWindow(c_window)
         end subroutine glfwShowWindow
 
@@ -2169,7 +2179,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwHideWindow(c_window)
         end subroutine glfwHideWindow
 
@@ -2179,7 +2189,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwFocusWindow(c_window)
         end subroutine glfwFocusWindow
 
@@ -2189,7 +2199,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwRequestWindowAttention(c_window)
         end subroutine glfwRequestWindowAttention
 
@@ -2200,7 +2210,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             monitor = GLFWmonitor(handle = c_glfwGetWindowMonitor(c_window))
         end function glfwGetWindowMonitor
 
@@ -2216,7 +2226,7 @@ module glf90w
             c_monitor = c_null_ptr
             if (present(monitor)) c_monitor = monitor%handle
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwSetWindowMonitor(c_window, c_monitor, x, y, width, height, refresh_rate)
         end subroutine glfwSetWindowMonitor
 
@@ -2228,7 +2238,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             val = c_glfwGetWindowAttrib(c_window, attrib)
         end function glfwGetWindowAttrib
 
@@ -2240,7 +2250,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwSetWindowAttrib(c_window, attrib, val)
         end subroutine glfwSetWindowAttrib
 
@@ -2249,7 +2259,7 @@ module glf90w
             type(GLFWwindow), intent(in) :: window
             type(c_ptr),      intent(in) :: user_pointer
 
-            window%handle%user_pointer = user_pointer
+            window%internal%user_pointer = user_pointer
         end subroutine glfwSetWindowUserPointer
 
         recursive function glfwGetWindowUserPointer(window) result(user_pointer)
@@ -2257,8 +2267,17 @@ module glf90w
             type(GLFWwindow), intent(in) :: window
             type(c_ptr)                  :: user_pointer
 
-            user_pointer = window%handle%user_pointer
+            user_pointer = window%internal%user_pointer
         end function glfwGetWindowUserPointer
+
+        recursive function glf90wGetWindowHandle(window) result(handle)
+            implicit none
+            type(GLFWwindow), intent(in) :: window
+            type(c_ptr)                  :: handle
+
+            handle = c_null_ptr
+            if (associated(window%internal)) handle = window%internal%handle
+        end function glf90wGetWindowHandle
 
         recursive subroutine glfwSetWindowPosCallback(window, callback, prev_callback)
             implicit none
@@ -2269,14 +2288,14 @@ module glf90w
             type(c_ptr) :: c_window
             type(c_funptr) :: unused
 
-            c_window = window%handle%handle
-            if (present(prev_callback)) prev_callback => window%handle%pos
+            c_window = window%internal%handle
+            if (present(prev_callback)) prev_callback => window%internal%pos
             if (present(callback)) then
                 unused = c_glfwSetWindowPosCallback(c_window, c_funloc(glf90wWindowPosWrapper))
-                window%handle%pos => callback
+                window%internal%pos => callback
             else
                 unused = c_glfwSetWindowPosCallback(c_window, c_null_funptr)
-                window%handle%pos => null()
+                window%internal%pos => null()
             end if
         end subroutine glfwSetWindowPosCallback
 
@@ -2289,14 +2308,14 @@ module glf90w
             type(c_ptr) :: c_window
             type(c_funptr) :: unused
 
-            c_window = window%handle%handle
-            if (present(prev_callback)) prev_callback => window%handle%size
+            c_window = window%internal%handle
+            if (present(prev_callback)) prev_callback => window%internal%size
             if (present(callback)) then
                 unused = c_glfwSetWindowSizeCallback(c_window, c_funloc(glf90wWindowSizeWrapper))
-                window%handle%size => callback
+                window%internal%size => callback
             else
                 unused = c_glfwSetWindowSizeCallback(c_window, c_null_funptr)
-                window%handle%size => null()
+                window%internal%size => null()
             end if
         end subroutine glfwSetWindowSizeCallback
 
@@ -2309,14 +2328,14 @@ module glf90w
             type(c_ptr) :: c_window
             type(c_funptr) :: unused
 
-            c_window = window%handle%handle
-            if (present(prev_callback)) prev_callback => window%handle%close
+            c_window = window%internal%handle
+            if (present(prev_callback)) prev_callback => window%internal%close
             if (present(callback)) then
                 unused = c_glfwSetWindowCloseCallback(c_window, c_funloc(glf90wWindowCloseWrapper))
-                window%handle%close => callback
+                window%internal%close => callback
             else
                 unused = c_glfwSetWindowCloseCallback(c_window, c_null_funptr)
-                window%handle%close => null()
+                window%internal%close => null()
             end if
         end subroutine glfwSetWindowCloseCallback
 
@@ -2329,14 +2348,14 @@ module glf90w
             type(c_ptr) :: c_window
             type(c_funptr) :: unused
 
-            c_window = window%handle%handle
-            if (present(prev_callback)) prev_callback => window%handle%refresh
+            c_window = window%internal%handle
+            if (present(prev_callback)) prev_callback => window%internal%refresh
             if (present(callback)) then
                 unused = c_glfwSetWindowRefreshCallback(c_window, c_funloc(glf90wWindowRefreshWrapper))
-                window%handle%refresh => callback
+                window%internal%refresh => callback
             else
                 unused = c_glfwSetWindowRefreshCallback(c_window, c_null_funptr)
-                window%handle%refresh => null()
+                window%internal%refresh => null()
             end if
         end subroutine glfwSetWindowRefreshCallback
 
@@ -2349,14 +2368,14 @@ module glf90w
             type(c_ptr) :: c_window
             type(c_funptr) :: unused
 
-            c_window = window%handle%handle
-            if (present(prev_callback)) prev_callback => window%handle%focus
+            c_window = window%internal%handle
+            if (present(prev_callback)) prev_callback => window%internal%focus
             if (present(callback)) then
                 unused = c_glfwSetWindowFocusCallback(c_window, c_funloc(glf90wWindowFocusWrapper))
-                window%handle%focus => callback
+                window%internal%focus => callback
             else
                 unused = c_glfwSetWindowFocusCallback(c_window, c_null_funptr)
-                window%handle%focus => null()
+                window%internal%focus => null()
             end if
         end subroutine glfwSetWindowFocusCallback
 
@@ -2369,14 +2388,14 @@ module glf90w
             type(c_ptr) :: c_window
             type(c_funptr) :: unused
 
-            c_window = window%handle%handle
-            if (present(prev_callback)) prev_callback => window%handle%iconify
+            c_window = window%internal%handle
+            if (present(prev_callback)) prev_callback => window%internal%iconify
             if (present(callback)) then
                 unused = c_glfwSetWindowIconifyCallback(c_window, c_funloc(glf90wWindowIconifyWrapper))
-                window%handle%iconify => callback
+                window%internal%iconify => callback
             else
                 unused = c_glfwSetWindowIconifyCallback(c_window, c_null_funptr)
-                window%handle%iconify => null()
+                window%internal%iconify => null()
             end if
         end subroutine glfwSetWindowIconifyCallback
 
@@ -2389,14 +2408,14 @@ module glf90w
             type(c_ptr) :: c_window
             type(c_funptr) :: unused
 
-            c_window = window%handle%handle
-            if (present(prev_callback)) prev_callback => window%handle%maximize
+            c_window = window%internal%handle
+            if (present(prev_callback)) prev_callback => window%internal%maximize
             if (present(callback)) then
                 unused = c_glfwSetWindowMaximizeCallback(c_window, c_funloc(glf90wWindowMaximizeWrapper))
-                window%handle%maximize => callback
+                window%internal%maximize => callback
             else
                 unused = c_glfwSetWindowMaximizeCallback(c_window, c_null_funptr)
-                window%handle%maximize => null()
+                window%internal%maximize => null()
             end if
         end subroutine glfwSetWindowMaximizeCallback
 
@@ -2409,14 +2428,14 @@ module glf90w
             type(c_ptr) :: c_window
             type(c_funptr) :: unused
 
-            c_window = window%handle%handle
-            if (present(prev_callback)) prev_callback => window%handle%framebuffer_size
+            c_window = window%internal%handle
+            if (present(prev_callback)) prev_callback => window%internal%framebuffer_size
             if (present(callback)) then
                 unused = c_glfwSetFramebufferSizeCallback(c_window, c_funloc(glf90wFramebufferSizeWrapper))
-                window%handle%framebuffer_size => callback
+                window%internal%framebuffer_size => callback
             else
                 unused = c_glfwSetFramebufferSizeCallback(c_window, c_null_funptr)
-                window%handle%framebuffer_size => null()
+                window%internal%framebuffer_size => null()
             end if
         end subroutine glfwSetFramebufferSizeCallback
 
@@ -2429,14 +2448,14 @@ module glf90w
             type(c_ptr) :: c_window
             type(c_funptr) :: unused
 
-            c_window = window%handle%handle
-            if (present(prev_callback)) prev_callback => window%handle%content_scale
+            c_window = window%internal%handle
+            if (present(prev_callback)) prev_callback => window%internal%content_scale
             if (present(callback)) then
                 unused = c_glfwSetWindowContentScaleCallback(c_window, c_funloc(glf90wWindowContentScaleWrapper))
-                window%handle%content_scale => callback
+                window%internal%content_scale => callback
             else
                 unused = c_glfwSetWindowContentScaleCallback(c_window, c_null_funptr)
-                window%handle%content_scale => null()
+                window%internal%content_scale => null()
             end if
         end subroutine glfwSetWindowContentScaleCallback
 
@@ -2448,7 +2467,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             val = c_glfwGetInputMode(c_window, mode)
         end function glfwGetInputMode
 
@@ -2460,7 +2479,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwSetInputMode(c_window, mode, val)
         end subroutine glfwSetInputMode
 
@@ -2495,7 +2514,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             status = c_glfwGetKey(c_window, key)
         end function glfwGetKey
 
@@ -2507,7 +2526,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             status = c_glfwGetMouseButton(c_window, button)
         end function glfwGetMouseButton
 
@@ -2518,7 +2537,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwGetCursorPos(c_window, x, y)
         end subroutine glfwGetCursorPos
 
@@ -2529,7 +2548,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwSetCursorPos(c_window, x, y)
         end subroutine glfwSetCursorPos
 
@@ -2539,8 +2558,7 @@ module glf90w
             integer(kind=c_int),     intent(in) :: xhot, yhot
             type(GLFWcursor)                    :: cursor
 
-            ! Image data is copied by GLFW so okay to c_loc the dummy argument
-            cursor = GLFWcursor(handle = c_glfwCreateCursor(c_loc(image), xhot, yhot))
+            cursor = GLFWcursor(handle = c_glfwCreateCursor(glf90wMakeCImage(image), xhot, yhot))
         end function glfwCreateCursor
 
         recursive function glfwCreateStandardCursor(cursor_shape) result(cursor)
@@ -2569,7 +2587,7 @@ module glf90w
             c_cursor = c_null_ptr
             if (present(cursor)) c_cursor = cursor%handle
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwSetCursor(c_window, c_cursor)
         end subroutine glfwSetCursor
 
@@ -2582,14 +2600,14 @@ module glf90w
             type(c_ptr) :: c_window
             type(c_funptr) :: unused
 
-            c_window = window%handle%handle
-            if (present(prev_callback)) prev_callback => window%handle%key
+            c_window = window%internal%handle
+            if (present(prev_callback)) prev_callback => window%internal%key
             if (present(callback)) then
                 unused = c_glfwSetKeyCallback(c_window, c_funloc(glf90wKeyWrapper))
-                window%handle%key => callback
+                window%internal%key => callback
             else
                 unused = c_glfwSetKeyCallback(c_window, c_null_funptr)
-                window%handle%key => null()
+                window%internal%key => null()
             end if
         end subroutine glfwSetKeyCallback
 
@@ -2602,14 +2620,14 @@ module glf90w
             type(c_ptr) :: c_window
             type(c_funptr) :: unused
 
-            c_window = window%handle%handle
-            if (present(prev_callback)) prev_callback => window%handle%char
+            c_window = window%internal%handle
+            if (present(prev_callback)) prev_callback => window%internal%char
             if (present(callback)) then
                 unused = c_glfwSetCharCallback(c_window, c_funloc(glf90wCharWrapper))
-                window%handle%char => callback
+                window%internal%char => callback
             else
                 unused = c_glfwSetCharCallback(c_window, c_null_funptr)
-                window%handle%char => null()
+                window%internal%char => null()
             end if
         end subroutine glfwSetCharCallback
 
@@ -2622,14 +2640,14 @@ module glf90w
             type(c_ptr) :: c_window
             type(c_funptr) :: unused
 
-            c_window = window%handle%handle
-            if (present(prev_callback)) prev_callback => window%handle%mods
+            c_window = window%internal%handle
+            if (present(prev_callback)) prev_callback => window%internal%mods
             if (present(callback)) then
                 unused = c_glfwSetCharModsCallback(c_window, c_funloc(glf90wCharModsWrapper))
-                window%handle%mods => callback
+                window%internal%mods => callback
             else
                 unused = c_glfwSetCharModsCallback(c_window, c_null_funptr)
-                window%handle%mods => null()
+                window%internal%mods => null()
             end if
         end subroutine glfwSetCharModsCallback
 
@@ -2642,14 +2660,14 @@ module glf90w
             type(c_ptr) :: c_window
             type(c_funptr) :: unused
 
-            c_window = window%handle%handle
-            if (present(prev_callback)) prev_callback => window%handle%mouse
+            c_window = window%internal%handle
+            if (present(prev_callback)) prev_callback => window%internal%mouse
             if (present(callback)) then
                 unused = c_glfwSetMouseButtonCallback(c_window, c_funloc(glf90wMouseButtonWrapper))
-                window%handle%mouse => callback
+                window%internal%mouse => callback
             else
                 unused = c_glfwSetMouseButtonCallback(c_window, c_null_funptr)
-                window%handle%mouse => null()
+                window%internal%mouse => null()
             end if
         end subroutine glfwSetMouseButtonCallback
 
@@ -2662,14 +2680,14 @@ module glf90w
             type(c_ptr) :: c_window
             type(c_funptr) :: unused
 
-            c_window = window%handle%handle
-            if (present(prev_callback)) prev_callback => window%handle%cursor_pos
+            c_window = window%internal%handle
+            if (present(prev_callback)) prev_callback => window%internal%cursor_pos
             if (present(callback)) then
                 unused = c_glfwSetCursorPosCallback(c_window, c_funloc(glf90wCursorPosWrapper))
-                window%handle%cursor_pos => callback
+                window%internal%cursor_pos => callback
             else
                 unused = c_glfwSetCursorPosCallback(c_window, c_null_funptr)
-                window%handle%cursor_pos => null()
+                window%internal%cursor_pos => null()
             end if
         end subroutine glfwSetCursorPosCallback
 
@@ -2682,14 +2700,14 @@ module glf90w
             type(c_ptr) :: c_window
             type(c_funptr) :: unused
 
-            c_window = window%handle%handle
-            if (present(prev_callback)) prev_callback => window%handle%cursor_enter
+            c_window = window%internal%handle
+            if (present(prev_callback)) prev_callback => window%internal%cursor_enter
             if (present(callback)) then
                 unused = c_glfwSetCursorEnterCallback(c_window, c_funloc(glf90wCursorEnterWrapper))
-                window%handle%cursor_enter => callback
+                window%internal%cursor_enter => callback
             else
                 unused = c_glfwSetCursorEnterCallback(c_window, c_null_funptr)
-                window%handle%cursor_enter => null()
+                window%internal%cursor_enter => null()
             end if
         end subroutine glfwSetCursorEnterCallback
 
@@ -2702,14 +2720,14 @@ module glf90w
             type(c_ptr) :: c_window
             type(c_funptr) :: unused
 
-            c_window = window%handle%handle
-            if (present(prev_callback)) prev_callback => window%handle%scroll
+            c_window = window%internal%handle
+            if (present(prev_callback)) prev_callback => window%internal%scroll
             if (present(callback)) then
                 unused = c_glfwSetScrollCallback(c_window, c_funloc(glf90wScrollWrapper))
-                window%handle%scroll => callback
+                window%internal%scroll => callback
             else
                 unused = c_glfwSetScrollCallback(c_window, c_null_funptr)
-                window%handle%scroll => null()
+                window%internal%scroll => null()
             end if
         end subroutine glfwSetScrollCallback
 
@@ -2722,14 +2740,14 @@ module glf90w
             type(c_ptr) :: c_window
             type(c_funptr) :: unused
 
-            c_window = window%handle%handle
-            if (present(prev_callback)) prev_callback => window%handle%drop
+            c_window = window%internal%handle
+            if (present(prev_callback)) prev_callback => window%internal%drop
             if (present(callback)) then
                 unused = c_glfwSetDropCallback(c_window, c_funloc(glf90wDropWrapper))
-                window%handle%drop => callback
+                window%internal%drop => callback
             else
                 unused = c_glfwSetDropCallback(c_window, c_null_funptr)
-                window%handle%drop => null()
+                window%internal%drop => null()
             end if
         end subroutine glfwSetDropCallback
 
@@ -2892,7 +2910,7 @@ module glf90w
             type(c_ptr) :: c_window
             c_window = c_null_ptr
 
-            if (present(window)) c_window = window%handle%handle
+            if (present(window)) c_window = window%internal%handle
             call c_glfwSetClipboardString(c_window, f_c_string(string, asis=asis))
         end subroutine glfwSetClipboardString
 
@@ -2905,7 +2923,7 @@ module glf90w
             type(c_ptr) :: c_string
 
             c_window = c_null_ptr
-            if (present(window)) c_window = window%handle%handle
+            if (present(window)) c_window = window%internal%handle
 
             c_string = c_glfwGetClipboardString(c_window)
             if (c_associated(c_string)) then
@@ -2922,7 +2940,7 @@ module glf90w
             type(c_ptr) :: c_window
 
             if (present(window)) then
-                c_window = window%handle%handle
+                c_window = window%internal%handle
                 call c_glfwMakeContextCurrent(c_window)
             else
                 call c_glfwMakeContextCurrent(c_null_ptr)
@@ -2936,7 +2954,7 @@ module glf90w
             type(c_ptr) :: c_window
 
             c_window = c_glfwGetCurrentContext()
-            window = GLFWwindow(handle = find_window(c_window))
+            window = GLFWwindow(internal = find_window(c_window))
         end function glfwGetCurrentContext
 
         recursive subroutine glfwSwapBuffers(window)
@@ -2945,7 +2963,7 @@ module glf90w
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             call c_glfwSwapBuffers(c_window)
         end subroutine glfwSwapBuffers
 
@@ -2972,7 +2990,6 @@ module glf90w
             supported = merge(.false., .true., c_glfwVulkanSupported() == GLFW_FALSE)
         end function glfwVulkanSupported
 
-#if defined(VK_VERSION_1_0)
         recursive function glfwGetInstanceProcAddress(instance, procname) result(procaddr)
             implicit none
             type(c_ptr),                   intent(in) :: instance
@@ -2998,22 +3015,21 @@ module glf90w
         ! This asks for a whole Vulkan Fortran binding OMG
         recursive function glfwCreateWindowSurface(instance, window, allocator, surface) result(res)
             implicit none
-            type(c_ptr), intent(in) :: instance
-            type(GLFWwindow), intent(in) :: window
+            type(c_ptr),           intent(in) :: instance
+            type(GLFWwindow),      intent(in) :: window
             type(c_ptr), optional, intent(in) :: allocator
-            type(c_ptr), intent(in) :: surface
+            type(c_ptr),           intent(in) :: surface
             integer(kind=c_int) :: res
 
             type(c_ptr) :: c_window
 
-            c_window = window%handle%handle
+            c_window = window%internal%handle
             if (present(allocator)) then
                 res = c_glfwCreateWindowSurface(instance, c_window, allocator, surface)
             else
                 res = c_glfwCreateWindowSurface(instance, c_window, c_null_ptr, surface)
             end if
         end function glfwCreateWindowSurface
-#endif
 
         recursive function glfwGetRequiredInstanceExtensions() result(names)
             implicit none
@@ -3047,9 +3063,45 @@ module glf90w
 
 
         ! ----------------------------------------------------------------------
-        ! GLF90W Callback wrapper procedures
+        ! GLF90W Internal callback wrapper procedures & Type constructors
         ! ----------------------------------------------------------------------
 
+
+        pure function glf90wImageFromArray(pixels) result(image)
+            implicit none
+            integer, dimension(:,:,:), intent(in) :: pixels
+            type(GLFWimage)                       :: image
+
+            image%pixels = to_uchar(pixels)
+        end function glf90wImageFromArray
+
+        function glf90wImageFromPtr(width, height, c_pixels) result(image)
+            implicit none
+            integer(kind=c_int), intent(in) :: width, height
+            type(c_ptr),         intent(in) :: c_pixels
+            type(GLFWimage)                 :: image
+
+            integer(kind=c_signed_char), dimension(:,:,:), pointer :: pixels
+
+            if (c_associated(c_pixels)) then
+                call c_f_pointer(c_pixels, pixels, [4, width, height])
+                image%pixels = pixels
+            end if
+        end function glf90wImageFromPtr
+
+        function glf90wMakeCImage(image) result(c_image)
+            implicit none
+            type(GLFWimage), target, intent(in) :: image
+            type(c_GLFWimage)                   :: c_image
+
+            if (allocated(image%pixels)) then
+                c_image = c_GLFWimage(width  = int(size(image%pixels, 2), kind=c_int), &
+                                      height = int(size(image%pixels, 3), kind=c_int), &
+                                      pixels = c_loc(image%pixels))
+            else
+                c_image = c_GLFWimage()
+            end if
+        end function glf90wMakeCImage
 
         ! NOTE In principle, the wrappers are not associated to GLFW if the callbacks are NULL()
         ! Therefore there shouldn't be a need to check "associated(glf90wSomeCallback)"
@@ -3079,7 +3131,7 @@ module glf90w
             f_y = y
 
             window => callback_window(c_window)
-            call window%pos(GLFWwindow(handle = window), f_x, f_y)
+            call window%pos(GLFWwindow(internal = window), f_x, f_y)
         end subroutine glf90wWindowPosWrapper
 
         recursive subroutine glf90wWindowSizeWrapper(c_window, width, height) bind(C)
@@ -3093,7 +3145,7 @@ module glf90w
             f_height = height
 
             window => callback_window(c_window)
-            call window%size(GLFWwindow(handle = window), f_width, f_height)
+            call window%size(GLFWwindow(internal = window), f_width, f_height)
         end subroutine glf90wWindowSizeWrapper
 
         recursive subroutine glf90wWindowCloseWrapper(c_window) bind(C)
@@ -3103,7 +3155,7 @@ module glf90w
             type(GLF90Wwindow), pointer :: window
 
             window => callback_window(c_window)
-            call window%close(GLFWwindow(handle = window))
+            call window%close(GLFWwindow(internal = window))
         end subroutine glf90wWindowCloseWrapper
 
         recursive subroutine glf90wWindowRefreshWrapper(c_window) bind(C)
@@ -3113,7 +3165,7 @@ module glf90w
             type(GLF90Wwindow), pointer :: window
 
             window => callback_window(c_window)
-            call window%refresh(GLFWwindow(handle = window))
+            call window%refresh(GLFWwindow(internal = window))
         end subroutine glf90wWindowRefreshWrapper
 
         recursive subroutine glf90wWindowFocusWrapper(c_window, focused) bind(C)
@@ -3124,7 +3176,7 @@ module glf90w
             type(GLF90Wwindow), pointer :: window
 
             window => callback_window(c_window)
-            call window%focus(GLFWwindow(handle = window), merge(.false., .true., focused == GLFW_FALSE))
+            call window%focus(GLFWwindow(internal = window), merge(.false., .true., focused == GLFW_FALSE))
         end subroutine glf90wWindowFocusWrapper
 
         recursive subroutine glf90wWindowIconifyWrapper(c_window, iconified) bind(C)
@@ -3135,7 +3187,7 @@ module glf90w
             type(GLF90Wwindow), pointer :: window
 
             window => callback_window(c_window)
-            call window%iconify(GLFWwindow(handle = window), merge(.false., .true., iconified == GLFW_FALSE))
+            call window%iconify(GLFWwindow(internal = window), merge(.false., .true., iconified == GLFW_FALSE))
         end subroutine glf90wWindowIconifyWrapper
 
         recursive subroutine glf90wWindowMaximizeWrapper(c_window, maximized) bind(C)
@@ -3146,7 +3198,7 @@ module glf90w
             type(GLF90Wwindow), pointer :: window
 
             window => callback_window(c_window)
-            call window%maximize(GLFWwindow(handle = window), merge(.false., .true., maximized == GLFW_FALSE))
+            call window%maximize(GLFWwindow(internal = window), merge(.false., .true., maximized == GLFW_FALSE))
         end subroutine glf90wWindowMaximizeWrapper
 
         recursive subroutine glf90wFramebufferSizeWrapper(c_window, width, height) bind(C)
@@ -3160,7 +3212,7 @@ module glf90w
             f_height = height
 
             window => callback_window(c_window)
-            call window%framebuffer_size(GLFWwindow(handle = window), f_width, f_height)
+            call window%framebuffer_size(GLFWwindow(internal = window), f_width, f_height)
         end subroutine glf90wFramebufferSizeWrapper
 
         recursive subroutine glf90wWindowContentScaleWrapper(c_window, xscale, yscale) bind(C)
@@ -3174,7 +3226,7 @@ module glf90w
             f_yscale = yscale
 
             window => callback_window(c_window)
-            call window%content_scale(GLFWwindow(handle = window), f_xscale, f_yscale)
+            call window%content_scale(GLFWwindow(internal = window), f_xscale, f_yscale)
         end subroutine glf90wWindowContentScaleWrapper
 
         recursive subroutine glf90wMouseButtonWrapper(c_window, button, action, mods) bind(C)
@@ -3189,7 +3241,7 @@ module glf90w
             f_mods = mods
 
             window => callback_window(c_window)
-            call window%mouse(GLFWwindow(handle = window), f_button, f_action, f_mods)
+            call window%mouse(GLFWwindow(internal = window), f_button, f_action, f_mods)
         end subroutine glf90wMouseButtonWrapper
 
         recursive subroutine glf90wCursorPosWrapper(c_window, x, y) bind(C)
@@ -3203,7 +3255,7 @@ module glf90w
             f_y = y
 
             window => callback_window(c_window)
-            call window%cursor_pos(GLFWwindow(handle = window), f_x, f_y)
+            call window%cursor_pos(GLFWwindow(internal = window), f_x, f_y)
         end subroutine glf90wCursorPosWrapper
 
         recursive subroutine glf90wCursorEnterWrapper(c_window, entered) bind(C)
@@ -3214,7 +3266,7 @@ module glf90w
             type(GLF90Wwindow), pointer :: window
 
             window => callback_window(c_window)
-            call window%cursor_enter(GLFWwindow(handle = window), merge(.false., .true., entered == GLFW_FALSE))
+            call window%cursor_enter(GLFWwindow(internal = window), merge(.false., .true., entered == GLFW_FALSE))
         end subroutine glf90wCursorEnterWrapper 
 
         recursive subroutine glf90wScrollWrapper(c_window, xoffset, yoffset) bind(C)
@@ -3228,7 +3280,7 @@ module glf90w
             f_yoffset = yoffset
 
             window => callback_window(c_window)
-            call window%scroll(GLFWwindow(handle = window), f_xoffset, f_yoffset)
+            call window%scroll(GLFWwindow(internal = window), f_xoffset, f_yoffset)
         end subroutine glf90wScrollWrapper
 
         recursive subroutine glf90wKeyWrapper(c_window, key, scancode, action, mods) bind(C)
@@ -3244,7 +3296,7 @@ module glf90w
             f_mods = mods
 
             window => callback_window(c_window)
-            call window%key(GLFWwindow(handle = window), f_key, f_scancode, f_action, f_mods)
+            call window%key(GLFWwindow(internal = window), f_key, f_scancode, f_action, f_mods)
         end subroutine glf90wKeyWrapper
 
         recursive subroutine glf90wCharWrapper(c_window, codepoint) bind(C)
@@ -3257,7 +3309,7 @@ module glf90w
             f_codepoint = codepoint
 
             window => callback_window(c_window)
-            call window%char(GLFWwindow(handle = window), f_codepoint)
+            call window%char(GLFWwindow(internal = window), f_codepoint)
         end subroutine glf90wCharWrapper
 
         recursive subroutine glf90wCharModsWrapper(c_window, codepoint, mods) bind(C)
@@ -3271,7 +3323,7 @@ module glf90w
             f_mods = mods
 
             window => callback_window(c_window)
-            call window%mods(GLFWwindow(handle = window), f_codepoint, f_mods)
+            call window%mods(GLFWwindow(internal = window), f_codepoint, f_mods)
         end subroutine glf90wCharModsWrapper
 
         recursive subroutine glf90wDropWrapper(c_window, path_count, paths) bind(C)
@@ -3298,7 +3350,7 @@ module glf90w
             end do
 
             window => callback_window(c_window)
-            call window%drop(GLFWwindow(handle = window), path_array)
+            call window%drop(GLFWwindow(internal = window), path_array)
         end subroutine glf90wDropWrapper
 
         recursive subroutine glf90wMonitorWrapper(monitor, event) bind(C)
@@ -3374,15 +3426,15 @@ module glf90w
             class(GLFWwindow), optional, intent(in) :: target
             logical                                 :: is_associated
 
-            if (associated(pointer%handle)) then
+            if (associated(pointer%internal)) then
                 if (present(target)) then
-                    if (associated(target%handle)) then
-                        is_associated = c_associated(pointer%handle%handle, target%handle%handle)
+                    if (associated(target%internal)) then
+                        is_associated = c_associated(pointer%internal%handle, target%internal%handle)
                     else
                         is_associated = .false.
                     end if
                 else
-                    is_associated = c_associated(pointer%handle%handle)
+                    is_associated = c_associated(pointer%internal%handle)
                 end if
             else
                 is_associated = .false.
@@ -3437,6 +3489,39 @@ module glf90w
             fstrptr => cstrarray
         end subroutine c_f_strpointer
 #endif
+
+        ! Converts default integer with value 0-255 to c_signed_char with -128-127
+        elemental function to_uchar(val) result(uchar)
+            implicit none
+            integer, intent(in)         :: val
+            integer(kind=c_signed_char) :: uchar
+
+            integer :: u
+
+            u = modulo(val, 256)
+            uchar = int(merge(u - 256, u, u > 127), kind=c_signed_char)
+        end function to_uchar
+
+        ! Same as to_uchar for unsigned short (0-65535 -> -32768-32767)
+        elemental function to_ushort(val) result(ushort)
+            implicit none
+            integer(kind=c_int), intent(in) :: val
+            integer(kind=c_short)           :: ushort
+
+            integer(kind=c_int) :: u
+
+            u = modulo(val, 65536_c_int)
+            ushort = int(merge(u - 65536_c_int, u, u > 32767_c_int), kind=c_short)
+        end function to_ushort
+
+        ! Inverse ushort operation (-32768-32767 -> 0-65535)
+        elemental function from_ushort(ushort) result(val)
+            implicit none
+            integer(kind=c_short), intent(in) :: ushort
+            integer(kind=c_int)               :: val
+
+            val = modulo(int(ushort, kind=c_int), 65536_c_int)
+        end function from_ushort
 
 end module glf90w
 !! -----------------

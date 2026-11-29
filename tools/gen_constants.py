@@ -2,7 +2,7 @@
 # ------------------
 #
 # GLF90W (for GLFW 3.4) - https://github.com/gadjalin/glf90w
-# Fortran 2008+ bindings for GLFW
+# Fortran 2018+ bindings for GLFW
 #
 # ------------------
 # gen_constants.py

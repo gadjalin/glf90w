@@ -2,7 +2,7 @@ CMAKE_MINIMUM_REQUIRED(VERSION 3.20 FATAL_ERROR)
 
 # --- Project configuration
 PROJECT(GLF90W
-    VERSION 0.2.1
+    VERSION 1.0.0
     DESCRIPTION "Fortran bindings for GLFW."
     HOMEPAGE_URL https://github.com/gadjalin/glf90w.git
     LANGUAGES C Fortran

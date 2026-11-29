@@ -115,7 +115,7 @@ For example:
 cmake -DGLF90W_USE_INTRINSIC_F_C_STRING=ON -DGLF90W_USE_INTRINSIC_C_F_STRPOINTER=ON -B bin
 ```
 Enabling either option compiles GLF90W against the Fortran 2023 standard
-(`-std=f2023` with gfortran, which therefore requires a compiler that supports it),
+(`-std=f2023` with gfortran, which requires a compiler that supports it),
 instead of the Fortran 2018 standard used by default.
 CMake checks at configure time that the compiler actually provides the requested
 intrinsics and stops with an error otherwise (for instance, gfortran 16 provides
@@ -172,8 +172,9 @@ Under the hood, opaque types such as `GLFWmonitor` contain a `type(c_ptr)`
 component that is the actual C `GLFWmonitor*` handle, which can be accessed
 using for example `monitor % handle`, if need be.
 Note that the `GLFWwindow` type is slightly more complicated as all created windows must
-be tracked for their associated callbacks, and the `type(c_ptr)` handle can be
-accessed using `window % handle % handle` instead.
+be tracked for their associated callbacks. Its components are private, and the
+`type(c_ptr)` handle is returned by the GLF90W-specific function `glf90wGetWindowHandle(window)`
+instead (`c_null_ptr` for an empty window).
 
 In programs mixing Fortran and C code, a window created with the GLF90W
 `glfwCreateWindow` belongs to GLF90W: the C handle can be used freely from C,
@@ -181,6 +182,9 @@ but C code must not set the callbacks or user pointer for this window.
 GLF90W uses GLFW's window user pointer internally to
 find the Fortran callbacks of each window, and the Fortran `glfwSetWindowUserPointer`
 and `glfwGetWindowUserPointer` store the user pointer separately.
+
+Unlike in GLFW, `glfwGetCurrentContext` is not safe to call from another thread
+while the main thread creates or destroys windows, as it searches the list of GLF90W windows.
 
 ### Logicals
 
