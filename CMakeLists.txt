@@ -32,6 +32,10 @@ ENDIF()
 
 OPTION(BUILD_SHARED_LIBS "Build shared libraries." OFF)
 
+# Examples are built by default only when GLF90W is the top-level project (like GLFW)
+STRING(COMPARE EQUAL "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}" GLF90W_STANDALONE)
+OPTION(GLF90W_BUILD_EXAMPLES "Build the GLF90W example programs" ${GLF90W_STANDALONE})
+
 # Fortran 2023 provides f_c_string and c_f_strpointer as iso_c_binding intrinsics.
 # GLF90W uses its own implementations unless asked to use the intrinsics.
 OPTION(GLF90W_USE_INTRINSIC_F_C_STRING "Use the Fortran 2023 intrinsic f_c_string (requires a Fortran 2023 compiler)" OFF)
@@ -72,6 +76,9 @@ ELSE()
 ENDIF()
 
 # --- Build GLFW library
+# Do not build the GLFW documentation (ON by default in GLFW whenever Doxygen is found).
+# Not forced, so it can still be enabled with -DGLFW_BUILD_DOCS=ON
+SET(GLFW_BUILD_DOCS OFF CACHE BOOL "Build the GLFW documentation")
 ADD_SUBDIRECTORY(glfw)
 
 # --- Generate GLFW constants as Fortran parameters
@@ -116,3 +123,7 @@ TARGET_COMPILE_DEFINITIONS(glf90w PRIVATE
 
 TARGET_LINK_LIBRARIES(glf90w PRIVATE glfw)
 
+# --- Build GLF90W examples
+IF(GLF90W_BUILD_EXAMPLES)
+    ADD_SUBDIRECTORY(examples)
+ENDIF()
