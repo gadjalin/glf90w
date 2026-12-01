@@ -160,6 +160,9 @@ module glf90w
 
     public :: operator(==), operator(/=)
 
+    ! Conversions between unsigned C values and the signed Fortran kinds holding them
+    public :: to_uchar, from_uchar, to_ushort, from_ushort
+
     public :: &
         ! -- void* (*GLFWallocatefun)(size_t size, void* user)
         GLFWallocatefun, &
@@ -1632,10 +1635,21 @@ module glf90w
             type(GLFWallocator), optional, intent(in) :: allocator
             type(c_GLFWallocator) :: c_allocator
 
+            procedure(GLFWallocatefun),   pointer :: allocate_fn
+            procedure(GLFWreallocatefun), pointer :: reallocate_fn
+            procedure(GLFWdeallocatefun), pointer :: deallocate_fn
+
             if (present(allocator)) then
-                c_allocator%allocate_fn = c_funloc(allocator%allocate_fn)
-                c_allocator%reallocate_fn = c_funloc(allocator%reallocate_fn)
-                c_allocator%deallocate_fn = c_funloc(allocator%deallocate_fn)
+                allocate_fn   => allocator%allocate_fn
+                reallocate_fn => allocator%reallocate_fn
+                deallocate_fn => allocator%deallocate_fn
+
+                c_allocator%allocate_fn   = c_null_funptr
+                c_allocator%reallocate_fn = c_null_funptr
+                c_allocator%deallocate_fn = c_null_funptr
+                if (associated(allocator%allocate_fn))   c_allocator%allocate_fn   = c_funloc(allocate_fn)
+                if (associated(allocator%reallocate_fn)) c_allocator%reallocate_fn = c_funloc(reallocate_fn)
+                if (associated(allocator%deallocate_fn)) c_allocator%deallocate_fn = c_funloc(deallocate_fn)
                 c_allocator%user = allocator%user
 
                 call c_glfwInitAllocator(c_allocator)
@@ -3584,6 +3598,15 @@ module glf90w
             u = modulo(val, 256)
             uchar = int(merge(u - 256, u, u > 127), kind=c_signed_char)
         end function to_uchar
+
+        ! Inverse uchar operation (-128-127 -> 0-255)
+        elemental function from_uchar(uchar) result(val)
+            implicit none
+            integer(kind=c_signed_char), intent(in) :: uchar
+            integer                                 :: val
+
+            val = modulo(int(uchar), 256)
+        end function from_uchar
 
         ! Same as to_uchar for unsigned short (0-65535 -> -32768-32767)
         elemental function to_ushort(val) result(ushort)

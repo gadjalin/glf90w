@@ -13,7 +13,7 @@ straightforwardly start writing equivalent Fortran code using the binding, with
 a few exceptions meant to better fit the Fortran programming style.
 
 It almost entirely hides the C-interoperability part so that the user should not
-have to worry about using the `iso_c_binding` module.
+have to worry about using the `iso_c_binding` module for most practical cases.
 Only [custom allocator callbacks](https://www.glfw.org/docs/latest/intro_guide.html#init_allocator)
 and user-pointer-related functions (`glfwSet*UserPointer` and
 `glfwGet*UserPointer`) still require the user to provide or handle `type(c_ptr)` inputs.
@@ -22,13 +22,11 @@ and user pointers are meant to give the user as much freedom as possible, which
 is harder to achieve in Fortran due to its more limiting type system.
 
 I started this project initially as a challenge to get comfortable with the Fortran language.
-I use it and maintain it in my free time and for personal projects, and I have
-not fully tested the port.
+I use it and maintain it in my free time and for personal projects, but I
+believe most features have been tested by now.
 Consequently, if you have any request, suggestion for improvements, or if you found something that does not behave as expected, you are
 invited to open a [github issue](https://github.com/gadjalin/glf90w/issues) or a [pull request](https://github.com/gadjalin/glf90w/pulls).
 It is very welcome!
-
-This binding is maintained by [Gaétan J.A.M. Jalin](https://github.com/gadjalin/).
 
 Table of Contents
 =================
@@ -37,15 +35,17 @@ Table of Contents
    * [Introduction](#introduction)
    * [Compilation](#compilation)
       * [Fortran 2023 compatibility](#fortran-2023-compatibility)
+      * [Fortran 2018 compatibility](#fortran-2018-compatibility)
    * [Usage](#usage)
-      * [Opaque pointers](#opaque-pointers)
-      * [Logicals](#logicals)
+      * [Opaque pointers and window objects](#opaque-pointers-and-window-objects)
+      * [Logicals and Success/Failure return values](#logicals-and-successfailure-return-values)
       * [Pointer arguments](#pointer-arguments)
-      * [Arrays](#arrays)
+      * [Arrays and unsigned types](#arrays-and-unsigned-types)
       * [Images and gamma ramps](#images-and-gamma-ramps)
       * [Strings](#strings)
       * [Callbacks](#callbacks)
    * [Contact](#contact)
+   * [Licence](#licence)
 
 ## Compilation
 
@@ -63,7 +63,7 @@ precompiled binaries for every platform and compiler version imaginable), it is
 usually required to compile every project and their dependencies using the same
 compiler and compiler version. This is especially true for libraries that must
 provide their module (.mod) files as well.
-The C language, on the other hand, being ABI compatible, it is technically not
+For the C language, on the other hand, being ABI compatible, it is technically not
 required to compile the base GLFW library yourself to link GLF90W.
 However, it is recommended as the CMake script is based on this assumption.
 
@@ -87,9 +87,7 @@ On Windows, the exact process may vary depending on your environment. You may
 use tools like Visual Studio Code, MinGW, and others, such as CMake GUI.
 
 The example programs in the [examples](examples) directory are built along with
-GLF90W when it is the top-level CMake project, and can be found in `bin/examples`.
-This is controlled by the `GLF90W_BUILD_EXAMPLES` option, which can be set to `OFF` to skip them
-(it is `OFF` by default when GLF90W is included in another project).
+GLF90W when it is the top-level CMake project, and can be found in `<build_dir>/examples`.
 
 Finally, you may include GLF90W as a build step in your own projects' CMake scripts by adding it as a subdirectory:
 ```
@@ -112,6 +110,9 @@ FIND_PACKAGE(glf90w REQUIRED)
 TARGET_LINK_LIBRARIES(... glf90w::glf90w ...)
 ```
 and `-DCMAKE_PREFIX_PATH=path_to_install` if GLF90W was not installed in a standard location.
+But remember what I said about using the same Fortran compiler (at least same
+vendor) for your project as for when compiling GLF90W.
+
 Installation can be disabled with the `GLF90W_INSTALL` option (and `GLFW_INSTALL` for GLFW).
 
 ### Fortran 2023 compatibility
@@ -121,9 +122,9 @@ The Fortran 2023 standard introduced two new intrinsic routines to the
 and `c_f_strpointer`, used to convert Fortran strings to C, null-terminated
 strings, and back from a C `char const*` to a Fortran `character` scalar, respectively.
 
-GLF90W implements its own, purportedly standard-compliant, versions of these functions for backward compatibility
-with older standards, but these can be deactivated in case the user wishes to use the
-intrinsic ones instead.
+GLF90W implements its own, (supposedly) standard-compliant, versions of these functions for backward compatibility
+with older standards, but these can be deactivated in case the intrinsic ones
+are desired.
 Because some compilers do not yet fully support this standard, the two routines
 can be deactivated separately using CMake options (both `OFF` by default):
 
@@ -139,11 +140,17 @@ cmake -DGLF90W_USE_INTRINSIC_F_C_STRING=ON -DGLF90W_USE_INTRINSIC_C_F_STRPOINTER
 Enabling either option compiles GLF90W against the Fortran 2023 standard
 (`-std=f2023` with gfortran, which requires a compiler that supports it),
 instead of the Fortran 2018 standard used by default.
-CMake checks at configure time that the compiler actually provides the requested
-intrinsics and stops with an error otherwise (for instance, gfortran 16 provides
-`f_c_string` but not yet `c_f_strpointer`).
-When building without CMake, define the preprocessor macros of the same name instead
-(e.g. `-DGLF90W_USE_INTRINSIC_F_C_STRING`).
+
+### Fortran 2018 compatibility
+
+The library only uses one features of the 2018 standard:
+ - `optional` dummy arguments in `bind(C)` interfaces.
+
+However, this feature was already supported by some compilers as part of
+TS29113, and you may find that the code compiles even without explicit Fortran
+2018 support.
+If support for an earlier standard (e.g. Fortran 2008) is requested, I may
+backport the code.
 
 ## Usage
 
@@ -155,14 +162,14 @@ A basic working example is given [here](examples/simple_window.F90) to reflect
 [this simple C example](https://www.glfw.org/documentation.html).
 
 There are however a few subtleties, introduced as a consequence of Fortran not
-being C, that deserve a clear explanation for the unsure user.
+being C, that deserve a clear explanation for the unconfident user.
 
-### Opaque pointers
+### Opaque pointers and window objects
 
 GLFW uses a few opaque pointer types such as `GLFWwindow`, `GLFWmonitor`, etc.
 so that the user does not have to worry about the actual, platform-dependent
 implementation.
-Creating a window looks like this:
+Creating a window in C looks like this:
 ```c
 GLFWwindow* window = glfwCreateWindow(...);
 if (!window)
@@ -174,7 +181,7 @@ if (!window)
 and the user can check if things went well by testing if the `window`
 pointer is not null.
 
-However, Fortran pointers work quite differently from the C pointers.
+However, Fortran pointers work quite differently the C pointers.
 The equivalent Fortran code looks like this:
 ```fortran
 type(GLFWwindow) :: window
@@ -202,9 +209,9 @@ Under the hood, opaque types such as `GLFWmonitor` contain a `type(c_ptr)`
 component that is the actual C `GLFWmonitor*` handle, which can be accessed
 using for example `monitor % handle`, if need be.
 Note that the `GLFWwindow` type is slightly more complicated as all created windows must
-be tracked for their associated callbacks. Its components are private, and the
-`type(c_ptr)` handle is returned by the GLF90W-specific function `glf90wGetWindowHandle(window)`
-instead (`c_null_ptr` for an empty window).
+be tracked for their associated callbacks.
+The `type(c_ptr)` handle can instead be obtained through the GLF90W-specific function `glf90wGetWindowHandle(window)`
+(`c_null_ptr` for an empty window).
 
 In programs mixing Fortran and C code, a window created with the GLF90W
 `glfwCreateWindow` belongs to GLF90W: the C handle can be used freely from C,
@@ -216,23 +223,22 @@ and `glfwGetWindowUserPointer` store the user pointer separately.
 Unlike in GLFW, `glfwGetCurrentContext` is not safe to call from another thread
 while the main thread creates or destroys windows, as it searches the list of GLF90W windows.
 
-### Logicals
+### Logicals and Success/Failure return values
 
-The C language does not have a `bool` type as in C++, and uses integers instead.
+The C language does not have a (explicit) `bool` type as in C++, and uses integers instead.
 But Fortran has a much appreciated `logical` type.
 As a consequence, there are a couple of GLFW functions that return or take
-variables meant to be treated as booleans using the `GLFW_FALSE` and
-`GLFW_TRUE` constants.
+variables meant to be treated as booleans (with the `GLFW_FALSE` and
+`GLFW_TRUE` constants).
 GLF90W makes use of the `logical` type instead, so that functions like
 `glfwWindowShouldClose` can naturally be included in `if` statements.
 
-This is not true for every function that returns GLFW_FALSE/TRUE to indicate
-success or failure.
-Functions where such a return value *could* be ignored instead use the
+This is not true for every function that returns GLFW_FALSE/TRUE
+Routines whose return value is meant to indicate success or failure instead use the
 "Fortranic" `ierr` optional argument.
 Practically, the `glfwInit`, `glfwUpdateGamepadMappings`, and
-`glfwGetGamepadState` do not return a `logical`, but are instead `subroutine`s
-taking an optional integer `ierr`.
+`glfwGetGamepadState` do not return a value, but are instead `subroutine`s
+taking an optional `ierr` integer parameter.
 If the user decides not to ignore this value, the idiom is as follows
 ```fortran
 call glfwInit(ierr)
@@ -284,7 +290,20 @@ Callback-related routines such as this also have the ability to return a
 pointer to the previously used user callback. This case is discussed a [little
 further](#callbacks).
 
-### Arrays
+User pointers are kept as `type(c_ptr)` for windows, monitors and joysticks alike,
+so `iso_c_binding` is needed to set and retrieve them.
+The data must have the `target` (or `pointer`) attribute and must outlive its use, as GLF90W only stores its address:
+```fortran
+use, intrinsic :: iso_c_binding
+type(my_state), target  :: state
+type(my_state), pointer :: p
+...
+call glfwSetWindowUserPointer(window, c_loc(state))
+...
+call c_f_pointer(glfwGetWindowUserPointer(window), p)
+```
+
+### Arrays and unsigned types
 
 Some functions take or return arrays (in the form of C pointers), such as
 `float const* glfwGetJoystickAxes(int jid, int* count)`.
@@ -360,6 +379,14 @@ image = GLFWimage(width, height, c_pixels) ! Copies 4*width*height bytes from a 
 ```
 The pixels are stored as `integer(kind=c_signed_char)`, so Fortran may report negative numbers,
 but the bit representation is right.
+The elemental functions `to_uchar` and `from_uchar` convert between default integers
+from 0 to 255 and `integer(kind=c_signed_char)`:
+```fortran
+rgba = from_uchar(image%pixels)        ! Values from 0 to 255
+image%pixels(4, :, :) = to_uchar(128)  ! Half-transparent
+```
+The same applies to `to_ushort` and `from_ushort` for `unsigned short` (0 to 65535 and `integer(kind=c_short)`),
+although `GLFWgammaramp` already does this conversion for you.
 
 A `GLFWgammaramp` holds the `red`, `green` and `blue` arrays, of the same size, with values from 0 to 65535.
 `glfwGetGammaRamp` returns a copy of the current ramp, with unallocated arrays if GLFW
@@ -508,17 +535,23 @@ contains
     end subroutine on_key
 end subroutine foo
 ```
-
 Some example codes show how callbacks can be used:
- - The [simple_window.F90 example](examples/simple_window.F90) shows how to setup an
-error callback.
- - The [simple_input.F90 example](examples/simple_input.F90) shows how to use
-other user-input-related callbacks.
+ - The [simple_window.F90 example](examples/simple_window.F90) shows how to open a simple window
+   and setup an error and key callback.
+ - The [events.F90 example](examples/events.F90) hooks every available callback and prints its arguments.
+ - The [joysticks.F90 example](examples/joysticks.F90) prints joystick connections and the state of
+   each joystick (axes, buttons, hats and gamepad state).
+ - The [icon.F90 example](examples/icon.F90) sets a generated window icon using `GLFWimage`.
+ - The [cursor.F90 example](examples/cursor.F90) shows the standard and custom cursors and the cursor input modes.
+ - The [gamma.F90 example](examples/gamma.F90) changes the gamma of the primary monitor using `glfwSetGamma`
+   and `GLFWgammaramp`.
 
 ## Contact
 
 If you have any suggestion, request, found a bug, or have an improvement to submit,
 please file an [issue](https://github.com/gadjalin/glf90w/issues) or [pull request](https://github.com/gadjalin/glf90w/pulls) accordingly.
+
+This binding is maintained by [Gaétan J.A.M. Jalin](https://github.com/gadjalin/).
 
 ## Licence
 
